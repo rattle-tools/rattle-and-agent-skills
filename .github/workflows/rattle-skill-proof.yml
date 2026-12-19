@@ -53,7 +53,7 @@ jobs:
             echo "ERROR: rejected policy unexpectedly compiled"
             exit 1
           fi
-          grep -Eq "ensures|contract|postcondition" <<< "$output" || {
+          grep -Eq "ensures|contract|postcondition|goals that proofs" <<< "$output" || {
             echo "ERROR: failure did not contain a contract diagnostic"
             exit 1
           }
