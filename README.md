@@ -1,6 +1,6 @@
 # Rattle + Agent Skills proof of concept
 
-This project connects a formally verified Rattle policy to a Claude Code skill and hook.
+This project connects a formally verified Rattle policy to an agent skill.
 
 ## Why
 
