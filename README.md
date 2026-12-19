@@ -97,11 +97,8 @@ FreeHand path.
 powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1
 ```
 
-The installer explains the changes, asks for consent, checks Python and Docker,
-asks which agent runtime to configure, offers to install the selected runtime's
-missing prerequisites, downloads the published `policy_gate-linux-x86_64`
-release asset, builds the runtime image, configures the selected hook, and runs
-a deterministic disposable-fixture test.
+For the full prerequisite, installation, generated-files, platform, and cleanup
+details, see [Local E2E installation guide](docs/local-e2e-installation.md).
 
 The deterministic test can be repeated without a model credential:
 

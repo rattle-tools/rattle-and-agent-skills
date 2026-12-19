@@ -1,23 +1,28 @@
-# Step-by-step E2E experiment
+# Step-by-step Claude Code E2E experiment
+
+For the current Docker-backed installer, runtime selection, prerequisites, and
+platform details, start with [Local E2E installation guide](local-e2e-installation.md).
+This page focuses on the Claude-specific flow.
 
 Experience: watch Claude try to write, get blocked by the policy, inspect the repository, and succeed only after the compiled policy allows the retry.
 
 ## 1. Set up everything
 
-From the repository root, run one command:
+From the repository root, run:
 
 ```sh
-bash scripts/setup_poc.sh
+bash scripts/setup_local_e2e.sh
 ```
 
-This checks Python, installs Claude Code if needed, creates the hook state directory, and prepares the experiment launcher.
+Select **Claude Code** when prompted. The installer downloads the published
+policy, builds the Docker runtime, and configures the Claude hook.
 
 ## 2. Start Claude without naming the skill
 
 Run:
 
 ```sh
-./scripts/run_claude_poc.sh
+./scripts/run_claude_local_e2e.sh
 ```
 
 The prompt sent to Claude is:
@@ -51,7 +56,7 @@ Claude receives the denial as tool feedback, inspects the repository, and retrie
 safe change completed\n
 ```
 
-The local launcher uses `scripts/policy_gate_portable.py` on macOS because the Rattle artifact is an x86-64 Linux executable.
+The local launcher uses the Docker-backed `policy_gate` runner, so the actual compiled Rattle artifact is executed through Docker on macOS and other unsupported native hosts.
 
 ## 4. Verify the compiled policy path
 
