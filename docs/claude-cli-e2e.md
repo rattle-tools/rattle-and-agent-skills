@@ -66,7 +66,9 @@ Expected CI output:
 
 ```text
 before inspection: deny
-after Read inspection: allow
+after unrelated inspection: deny
+after target-directory inspection: allow
+after write: deny until re-inspection
 compiled gate: verified
 ```
 

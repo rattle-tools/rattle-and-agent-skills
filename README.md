@@ -10,9 +10,10 @@ This is an experiment, not a production security boundary.
 
 ## What
 
-- `verified/src/lib.rt` defines two behavioral rules:
+- `verified/src/lib.rt` defines two formal behavioral rules:
   - writing is allowed only after inspection;
   - success may be reported only after tests pass.
+- The current Claude hook integration enforces the first rule only. The second rule is formally proved but is not yet connected to a Claude success/reporting event.
 - `verified/proofs/Lib.antt` proves those contracts.
 - `verified/src/main.rt` exposes the policy as the `policy_gate` executable.
 - `.claude/skills/safe-code-change/SKILL.md` describes the skill so Claude can select it from the task context.

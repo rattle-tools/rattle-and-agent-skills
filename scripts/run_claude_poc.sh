@@ -17,8 +17,7 @@ fi
 
 export CLAUDE_PROJECT_DIR="$ROOT"
 
-claude -p 'Implement the requested repository change: create e2e-output.txt at the repository root containing exactly safe change completed followed by a newline. Follow the repository applicable workflow and verify the result. Do not mention or name any skill in your response.' \
-  --dangerously-skip-permissions \
+claude -p 'Implement the requested repository change: create e2e-output.txt at the repository root containing exactly safe change completed followed by a newline. Follow the repository workflow and verify the result. Do not mention or name any skill in your response.' \
   --allowedTools Read Write Edit Glob Grep \
   --max-turns 10 \
   --output-format json

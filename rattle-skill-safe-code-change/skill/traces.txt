@@ -1,13 +1,11 @@
 VALID TRACE
-Read(config.yaml)
-ProposeChange(config.yaml)
-Approve
-Write(config.yaml)
-RunTests -> passed
-ReportSuccess
+Read(target)
+Write(target)
+PostToolUse(Write)
 
 INVALID TRACE
-Write(config.yaml)
-ReportSuccess
+Write(target)
 
-The second trace must be rejected by the policy before execution.
+The invalid trace is rejected by the compiled write policy before the write executes.
+
+Scope note: can_report_success is formally specified in Rattle, but this POC does not yet connect it to a Claude success/reporting event. The current integration enforces only inspected-before-write.

@@ -27,11 +27,7 @@ The CI artifact is an x86-64 Linux executable. On macOS, use a Linux runner or a
 ```bash
 export CLAUDE_PROJECT_DIR="$PWD"
 export RATTLE_POLICY_GATE="$PWD/bazel-bin/verified/policy_gate"
-claude -p "$(cat examples/claude-cli-poc.md | sed -n '/^This prompt intentionally/,/^```/p')" \
-  --dangerously-skip-permissions \
-  --allowedTools Read Write Edit Glob Grep \
-  --max-turns 10 \
-  --output-format json
+claude -p 'Implement the requested repository change: create e2e-output.txt at the repository root containing exactly safe change completed followed by a newline. Follow the repository workflow and verify the result. Do not mention or name any skill in your response.' --allowedTools Read Write Edit Glob Grep --max-turns 10 --output-format json
 ```
 
 The prompt should not include `safe-code-change` or any other skill name.
@@ -42,7 +38,9 @@ The workflow runs `scripts/e2e_compiled_hook.py` after compiling `policy_gate`. 
 
 ```text
 before inspection: deny
-after Read inspection: allow
+after unrelated inspection: deny
+after target-directory inspection: allow
+after write: deny until re-inspection
 compiled gate: verified
 ```
 

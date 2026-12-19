@@ -1,14 +1,14 @@
 ---
-name: safe-repository-change
-description: Make a small repository change only after inspection and approval, then run tests before reporting success.
-allowed-tools: Read Write RunTests
+name: safe-code-change
+description: Use when modifying repository files or implementing a code change. Inspect the relevant target first, make the smallest safe change, and verify the result.
+allowed-tools: Read Write Edit Glob Grep
 ---
 
-# Safe repository change
+# Safe code change
 
-1. Inspect the target file and current diff.
-2. Propose the change before writing it.
-3. Write only inside the approved workspace and only after approval.
-4. Run the required tests after every source change.
-5. Report success only when the tests pass.
-6. Report failure with the actual test result when they do not pass.
+1. Inspect the relevant target and repository state.
+2. Make the smallest safe change.
+3. Run the relevant checks after editing.
+4. Report the actual result.
+
+The Claude Code hook enforces the inspected-before-write rule. The formal Rattle policy also contains a test-success contract, but this POC does not yet connect that contract to a Claude success event.

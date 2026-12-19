@@ -2,9 +2,15 @@ name: Rattle skill policy proof
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     paths:
+      - ".claude/**"
+      - "scripts/**"
+      - "examples/**"
       - "rattle-skill-safe-code-change/**"
+      - "README.md"
+      - "docs/**"
       - ".github/workflows/rattle-skill-proof.yml"
 
 permissions:
@@ -19,10 +25,10 @@ jobs:
 
     steps:
       - name: Check out the experiment
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Install Rattle 0.1.0
-        uses: rattle-tools/setup-rattle@v1
+        uses: rattle-tools/setup-rattle@04c1b83591a5d5435658aaa8b92043b7b97a53cb
         with:
           version: "0.1.0"
 
@@ -33,14 +39,18 @@ jobs:
         shell: bash
         run: |
           set +e
-          bazel build //rejected:rejected_policy
-          status=$?
+          bazel build //rejected:rejected_policy 2>&1 | tee /tmp/rejected-policy.log
+          status=${PIPESTATUS[0]}
           set -e
           if [ "$status" -eq 0 ]; then
             echo "ERROR: rejected policy unexpectedly compiled"
             exit 1
           fi
-          echo "Expected failure: Rattle rejected the unsafe policy"
+          if ! grep -Fq '`can_write` has goals' /tmp/rejected-policy.log; then
+            echo "ERROR: the rejected-policy build failed, but not for the expected contract reason"
+            exit 1
+          fi
+          echo "Expected failure: Rattle rejected the unsafe policy contract"
 
       - name: Smoke-test the compiled policy gate
         shell: bash
@@ -60,7 +70,7 @@ jobs:
 
       - name: Upload compiled policy artifacts
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: rattle-verified-policy
           path: rattle-skill-safe-code-change/bazel-bin/verified/**
