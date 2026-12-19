@@ -83,19 +83,34 @@ runs it inside a small Docker container. On ARM Macs, the container uses QEMU
 with an emulated AVX2 CPU; on Linux and Windows, Docker supplies the compatible
 Linux runtime.
 
-One-shot setup on macOS or Linux:
+One-shot setup from a fresh machine:
+
+macOS or Linux:
+
+```sh
+git clone https://github.com/rattle-tools/rattle-and-agent-skills.git && cd rattle-and-agent-skills && bash scripts/setup_local_e2e.sh
+```
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/rattle-tools/rattle-and-agent-skills.git; Set-Location rattle-and-agent-skills; powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1
+```
+
+If the repository is already cloned, run the installer directly:
 
 ```sh
 bash scripts/setup_local_e2e.sh
 ```
 
-On Windows, the PowerShell installer supports Claude Code natively. The current
-FreeHand release is not advertised as native Windows support; use WSL2 for the
-FreeHand path.
+On Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1
 ```
+
+The Windows installer supports Claude Code natively. The current FreeHand
+release is not advertised as native Windows support; use WSL2 for FreeHand.
 
 For the full prerequisite, installation, generated-files, platform, and cleanup
 details, see [Local E2E installation guide](docs/local-e2e-installation.md).

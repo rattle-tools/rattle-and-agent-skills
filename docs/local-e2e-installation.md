@@ -42,13 +42,27 @@ open Docker Desktop and wait for its daemon.
 
 ## Run the installer
 
+From a fresh machine, clone the public repository and start setup in one command.
+
 macOS or Linux:
+
+```sh
+git clone https://github.com/rattle-tools/rattle-and-agent-skills.git && cd rattle-and-agent-skills && bash scripts/setup_local_e2e.sh
+```
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/rattle-tools/rattle-and-agent-skills.git; Set-Location rattle-and-agent-skills; powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1
+```
+
+If the repository is already cloned, run the platform installer directly:
 
 ```sh
 bash scripts/setup_local_e2e.sh
 ```
 
-Windows PowerShell:
+or on Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1
