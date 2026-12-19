@@ -3,7 +3,7 @@ from Rattle.verified_policy.crate.needs use
     can_write-returns-goal, can_report_success-returns-goal
 
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
-pub can_write-returns {𝓁} : can_write-returns-goal {𝓁}
+pub can_write-returns : can_write-returns-goal {𝓁}
 can_write-returns known = grind_qf
-pub can_report_success-returns {𝓁} : can_report_success-returns-goal {𝓁}
+pub can_report_success-returns : can_report_success-returns-goal {𝓁}
 can_report_success-returns known = grind_qf
