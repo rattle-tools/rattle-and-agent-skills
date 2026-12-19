@@ -4,9 +4,27 @@ This project connects a formally verified Rattle policy to a Claude Code skill a
 
 ## Why
 
-AI coding agents can make a correct-looking change in the wrong order. This POC tests whether a policy can stop a write until the agent has inspected the repository.
+Agent Skills are behavioral policies, not just prompt templates. They say things such as:
 
-This is an experiment, not a production security boundary.
+- inspect the target before editing it;
+- do not claim success when tests failed;
+- stay inside the approved workspace;
+- preserve an invariant across several tool calls.
+
+Today, these rules are usually expressed as natural-language instructions. That creates a verification gap:
+
+| Layer | What it provides | What it cannot prove |
+|---|---|---|
+| Skill description | Tells the model what behavior is wanted | That the model will always follow it |
+| Hook or permission rule | Can block selected tool calls | That the underlying behavioral rule is logically satisfied |
+| Unit tests | Check selected examples | That the rule holds for every possible input state |
+| Java, Go, or Rust types | Catch many structural errors | Arbitrary policy postconditions unless extra verification tools are added |
+
+Rattle is useful here because contracts are part of the program and are checked by a theorem prover during the build. A policy can state an `ensures` condition, Rattle can prove that the implementation satisfies it for all valid inputs, and the same verified program can be compiled into an executable gate used by a Claude Code hook.
+
+That combination—behavioral contracts, proof obligations, and a native executable in one toolchain—is still unusual. Rust, Java, and Go can participate in a larger verification system, but they do not normally make an agent-policy postcondition a standard compile-time obligation by themselves. Rattle therefore covers a gap between a skill's natural-language intent and the tool call that actually executes.
+
+This POC is an experiment, not a production security boundary.
 
 ## What
 
