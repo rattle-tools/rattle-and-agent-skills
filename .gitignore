@@ -3,3 +3,6 @@
 **/bazel-out/
 **/bazel-testlogs/
 **/bazel-*/
+.poc/
+e2e-output.txt
+.claude/policy-state/
