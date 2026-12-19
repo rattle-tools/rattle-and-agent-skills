@@ -57,6 +57,7 @@ def gate(cwd: pathlib.Path, state: str) -> bool:
         [str(RUNNER), state],
         cwd=cwd,
         env={**os.environ, "RATTLE_POLICY_GATE": os.environ.get("RATTLE_POLICY_GATE", str(ROOT / ".poc" / "policy_gate")),
+             "RATTLE_POLICY_ARTIFACT": os.environ.get("RATTLE_POLICY_ARTIFACT", str(ROOT / ".poc" / "policy_gate")),
              "RATTLE_POLICY_IMAGE": os.environ.get("RATTLE_POLICY_IMAGE", "rattle-policy-runtime:local")},
         capture_output=True,
         text=True,

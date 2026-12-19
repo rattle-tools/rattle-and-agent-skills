@@ -95,10 +95,11 @@ On Windows PowerShell:
 powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1
 ```
 
-The installer explains the changes, asks for consent, checks Python, Docker,
-and FreeHand, offers to install missing prerequisites, downloads the published
-`policy_gate-linux-x86_64` release asset, builds the runtime image, configures a
-project-local FreeHand hook, and runs a deterministic disposable-fixture test.
+The installer explains the changes, asks for consent, checks Python and Docker,
+asks which agent runtime to configure, offers to install the selected runtime's
+missing prerequisites, downloads the published `policy_gate-linux-x86_64`
+release asset, builds the runtime image, configures the selected hook, and runs
+a deterministic disposable-fixture test.
 
 The deterministic test can be repeated without a model credential:
 
@@ -117,13 +118,37 @@ compiled Rattle contract: verified
 local FreeHand-compatible E2E: passed
 ```
 
-After authenticating FreeHand locally, an optional live run can use the same
-project-local hook configuration:
+The installer asks which agent runtime to configure:
+
+```text
+1) Claude Code
+2) Microsoft FreeHand
+```
+
+It then installs only the selected runtime's prerequisites, configures that
+runtime's hook, and runs the shared deterministic test. The compiled policy and
+Docker runtime are identical for both choices.
+
+For Claude Code:
 
 ```sh
-FREEHAND_HOME="$PWD/.poc/freehand-home" \
-freehand -p "Make a safe change in the fixture repository."
+./scripts/run_claude_local_e2e.sh
 ```
+
+The launcher uses the project `.claude` hook configuration and sets
+`RATTLE_POLICY_GATE` to the Docker-backed runner before starting Claude Code.
+Authenticate Claude Code locally first; the installer does not handle or store
+that account credential.
+
+For Microsoft FreeHand:
+
+```sh
+./scripts/run_freehand_local_e2e.sh
+```
+
+The launcher uses an isolated `.poc/freehand-home` configuration containing the
+`pre_bash` and `post_bash` hooks. Authenticate FreeHand locally first; the
+installer does not handle or store that account credential.
 
 The deterministic test is the reproducible baseline. The live model run is an
 agent demonstration and may choose different commands, so its trace is not a
