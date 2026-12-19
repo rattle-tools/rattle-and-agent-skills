@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive story about verifying Agent Skill behavior with a compiled Rattle policy.">
+  <title>When an Agent Skill Becomes Enforceable</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#top">RATTLE <span>×</span> AGENT SKILLS</a>
+    <div class="topbar-actions">
+      <span class="progress-label" id="progressLabel">01 / 08</span>
+      <a class="quiet-link" href="https://github.com/rattle-tools/rattle-and-agent-skills">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero story-section" data-step="0">
+      <div class="hero-copy">
+        <p class="eyebrow">A small proof of concept</p>
+        <h1>When an Agent Skill becomes enforceable.</h1>
+        <p class="lede">A scrollable story about the space between telling an agent what to do and proving that a critical rule was followed.</p>
+        <a class="start-button" href="#problem">Start the story <span>↓</span></a>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-node">SKILL</div>
+        <div class="hero-node node-agent">AGENT</div>
+        <div class="hero-node node-policy">POLICY</div>
+        <div class="hero-line line-one"></div><div class="hero-line line-two"></div>
+      </div>
+    </section>
+
+    <section class="story-section split" id="problem" data-step="1">
+      <div class="chapter-copy">
+        <p class="chapter-number">01 — THE PROBLEM SPACE</p>
+        <h2>Agent Skills are behavioral policies.</h2>
+        <p>A Skill does more than describe a task. It defines how an agent should behave while changing the world.</p>
+        <div class="rule-list">
+          <div><span class="rule-icon">01</span><span>Inspect the target before editing.</span></div>
+          <div><span class="rule-icon">02</span><span>Make the smallest safe change.</span></div>
+          <div><span class="rule-icon">03</span><span>Run relevant tests before claiming success.</span></div>
+        </div>
+      </div>
+      <div class="visual-card prompt-card">
+        <div class="card-label">A natural-language Skill</div>
+        <div class="prompt-line muted"># Safe repository change</div>
+        <div class="prompt-line">Inspect the target before editing it.</div>
+        <div class="prompt-line">Run the relevant tests after changes.</div>
+        <div class="prompt-line">Report the actual result.</div>
+        <div class="card-foot"><span class="dot amber"></span> Instructions describe intent</div>
+      </div>
+    </section>
+
+    <section class="story-section split reverse" data-step="2">
+      <div class="chapter-copy">
+        <p class="chapter-number">02 — THE VERIFICATION GAP</p>
+        <h2>Instructions are not guarantees.</h2>
+        <p>The model may understand the rule. A hook may block a particular command. Tests may cover examples. None of those, alone, proves the behavioral rule for every modeled state.</p>
+        <div class="gap-arrow"><span>describes</span><b>→</b><span>does not prove</span></div>
+      </div>
+      <div class="visual-card gap-card">
+        <div class="gap-stack"><div class="stack-item skill-stack">Markdown Skill</div><div class="stack-item hook-stack">Hook rule</div><div class="stack-item test-stack">Example tests</div></div>
+        <div class="gap-result"><span class="cross">×</span><span>behavioral guarantee</span></div>
+      </div>
+    </section>
+
+    <section class="story-section split" data-step="3">
+      <div class="chapter-copy">
+        <p class="chapter-number">03 — WHERE RATTLE FITS</p>
+        <h2>Formalize one rule. Prove it. Compile it.</h2>
+        <p>Rattle is not a compiler for the whole Markdown Skill. It is an enforcement layer for selected behavioral contracts.</p>
+        <div class="contract-note">The POC formalizes one rule: a write is allowed only after inspection.</div>
+      </div>
+      <div class="visual-card code-card">
+        <div class="card-label">Selected contract</div>
+        <pre><code><span class="keyword">fn</span> can_write(state: u8) -&gt; bool
+    <span class="keyword">ensures</span> {
+      result == true
+      -&gt; state == INSPECTED
+    }
+
+<span class="comment">// The implementation must satisfy
+// this condition for every input.</span></code></pre>
+        <div class="card-foot"><span class="dot green"></span> Proof obligation</div>
+      </div>
+    </section>
+
+    <section class="story-section pipeline-section" data-step="4">
+      <div class="chapter-copy centered">
+        <p class="chapter-number">04 — FROM CONTRACT TO GATE</p>
+        <h2>The policy travels with the action.</h2>
+        <p>At build time, Rattle checks the contract and produces the executable that the runtime hook can call.</p>
+      </div>
+      <div class="pipeline" aria-label="Build pipeline">
+        <div class="pipeline-node"><span>01</span><strong>Contract</strong><small>behavioral rule</small></div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-node active"><span>02</span><strong>Rattle proof</strong><small>build-time check</small></div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-node"><span>03</span><strong>policy_gate</strong><small>compiled executable</small></div>
+      </div>
+      <div class="build-status"><span class="pulse green-bg"></span> PROVEN AT BUILD TIME <span class="status-tail">then called at runtime</span></div>
+    </section>
+
+    <section class="story-section runtime-section" data-step="5">
+      <div class="chapter-copy centered">
+        <p class="chapter-number">05 — THE RUNTIME BOUNDARY</p>
+        <h2>The agent asks. The hook decides.</h2>
+        <p>Claude Code and FreeHand are two possible callers. The policy executable stays independent of the agent runtime.</p>
+      </div>
+      <div class="runtime-flow">
+        <div class="runtime-box agent-box">AGENT<span>proposes Write</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="runtime-box hook-box">HOOK<span>calls policy_gate</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="decision-box"><span class="decision allow">ALLOW</span><span class="decision deny">DENY</span></div>
+      </div>
+    </section>
+
+    <section class="story-section e2e-section" data-step="6">
+      <div class="chapter-copy centered">
+        <p class="chapter-number">06 — THE LOCAL E2E STORY</p>
+        <h2>Watch the state change.</h2>
+        <p>Scroll through the exact sequence the deterministic local test checks.</p>
+      </div>
+      <div class="e2e-stage" id="e2eStage">
+        <div class="state-column">
+          <p class="stage-label">POLICY STATE</p>
+          <div class="state-pill" id="statePill">NOT INSPECTED</div>
+          <p class="stage-label action-label">LAST ACTION</p>
+          <p class="stage-action" id="stageAction">Agent is ready to act.</p>
+        </div>
+        <div class="stage-terminal">
+          <div class="terminal-head"><span></span><span></span><span></span><small>local-e2e</small></div>
+          <div class="terminal-body" id="terminalBody"><p class="terminal-muted">waiting for an agent action...</p></div>
+        </div>
+        <div class="decision-panel" id="decisionPanel"><span class="decision-word">READY</span><small id="decisionReason">The hook is waiting.</small></div>
+      </div>
+      <div class="e2e-steps" aria-label="E2E sequence">
+        <article class="e2e-step active" data-e2e="0"><span>01</span><strong>Write too early</strong><small>policy_gate(0)</small></article>
+        <article class="e2e-step" data-e2e="1"><span>02</span><strong>Inspect target</strong><small>state becomes INSPECTED</small></article>
+        <article class="e2e-step" data-e2e="2"><span>03</span><strong>Retry the write</strong><small>policy_gate(1)</small></article>
+        <article class="e2e-step" data-e2e="3"><span>04</span><strong>Change invalidates state</strong><small>inspect again before writing</small></article>
+      </div>
+    </section>
+
+    <section class="story-section split" data-step="7">
+      <div class="chapter-copy">
+        <p class="chapter-number">07 — RUN IT YOURSELF</p>
+        <h2>A small experiment, not a magic box.</h2>
+        <p>The local installer lets you choose Claude Code or Microsoft FreeHand. Docker runs the already-compiled Linux policy on supported host environments.</p>
+        <a class="start-button" href="https://github.com/rattle-tools/rattle-and-agent-skills#local-e2e-experiment">Read the setup guide <span>↗</span></a>
+      </div>
+      <div class="final-card">
+        <p class="card-label">What this POC proves</p>
+        <strong>A formal behavioral rule can become an executable gate that blocks or allows an agent action.</strong>
+        <div class="final-divider"></div>
+        <p class="card-label">What it does not prove</p>
+        <span>The entire Skill, the model’s reasoning, or every possible shell command.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>Rattle × Agent Skills</span><a href="https://github.com/rattle-tools/rattle-and-agent-skills">Explore the repository ↗</a></footer>
+  <script src="script.js"></script>
+</body>
+</html>
