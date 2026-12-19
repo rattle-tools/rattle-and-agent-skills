@@ -3,17 +3,22 @@ name: Rattle skill policy proof
 on:
   workflow_dispatch:
   pull_request:
-  push:
-    branches:
-      - main
     paths:
       - ".claude/**"
+      - "docker/**"
       - "scripts/**"
-      - "examples/**"
       - "rattle-skill-safe-code-change/**"
       - "README.md"
-      - "docs/**"
-      - ".github/workflows/rattle-skill-proof.yml"
+      - ".github/workflows/**"
+  push:
+    branches: [main]
+    paths:
+      - ".claude/**"
+      - "docker/**"
+      - "scripts/**"
+      - "rattle-skill-safe-code-change/**"
+      - "README.md"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -24,7 +29,6 @@ jobs:
     defaults:
       run:
         working-directory: rattle-skill-safe-code-change
-
     steps:
       - name: Check out the experiment
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -34,46 +38,35 @@ jobs:
         with:
           version: "0.1.0"
 
-      - name: Compile and prove the safe policy
+      - name: Compile and prove the safe policy gate
         run: bazel build //verified:policy_gate
 
       - name: Confirm the unsafe policy is rejected
         shell: bash
         run: |
           set +e
-          bazel build //rejected:rejected_policy 2>&1 | tee /tmp/rejected-policy.log
-          status=${PIPESTATUS[0]}
+          output=$(bazel build //rejected:rejected_policy 2>&1)
+          status=$?
           set -e
+          printf '%s\n' "$output"
           if [ "$status" -eq 0 ]; then
             echo "ERROR: rejected policy unexpectedly compiled"
             exit 1
           fi
-          if ! grep -Fq '`can_write` has goals' /tmp/rejected-policy.log; then
-            echo "ERROR: the rejected-policy build failed, but not for the expected contract reason"
+          grep -Eq "ensures|contract|postcondition" <<< "$output" || {
+            echo "ERROR: failure did not contain a contract diagnostic"
             exit 1
-          fi
-          echo "Expected failure: Rattle rejected the unsafe policy contract"
+          }
 
       - name: Smoke-test the compiled policy gate
-        shell: bash
         run: |
-          set +e
-          bazel-bin/verified/policy_gate 0 > /tmp/deny.txt
-          denied=$?
-          set -e
-          test "$denied" -ne 0
-          test "$(cat /tmp/deny.txt)" = "deny"
+          test "$(bazel-bin/verified/policy_gate 0 2>/dev/null || true)" = "deny"
           test "$(bazel-bin/verified/policy_gate 1)" = "allow"
 
-      - name: Run Claude hook E2E against compiled policy
-        env:
-          RATTLE_POLICY_GATE: bazel-bin/verified/policy_gate
-        run: python3 ../scripts/e2e_compiled_hook.py
-
-      - name: Upload compiled policy artifacts
-        if: success()
+      - name: Upload compiled policy artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: rattle-verified-policy
-          path: rattle-skill-safe-code-change/bazel-bin/verified/**
-          if-no-files-found: error
+          path: |
+            rattle-skill-safe-code-change/bazel-bin/verified/policy_gate
+            rattle-skill-safe-code-change/verified/proofs

@@ -1,0 +1,43 @@
+name: Publish compiled policy release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-policy:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rattle-skill-safe-code-change
+    steps:
+      - name: Check out the experiment
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install Rattle 0.1.0
+        uses: rattle-tools/setup-rattle@04c1b83591a5d5435658aaa8b92043b7b97a53cb
+        with:
+          version: "0.1.0"
+
+      - name: Compile the verified policy gate
+        run: bazel build //verified:policy_gate
+
+      - name: Stage release asset
+        run: |
+          mkdir -p ../release
+          cp bazel-bin/verified/policy_gate ../release/policy_gate-linux-x86_64
+          chmod 0555 ../release/policy_gate-linux-x86_64
+          file ../release/policy_gate-linux-x86_64
+
+      - name: Publish release asset
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Compiled Rattle policy gate."
+          gh release upload "$GITHUB_REF_NAME" release/policy_gate-linux-x86_64 --clobber

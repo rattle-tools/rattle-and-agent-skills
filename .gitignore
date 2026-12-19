@@ -4,5 +4,7 @@
 **/bazel-testlogs/
 **/bazel-*/
 .poc/
+.poc-test/
+__pycache__/
 e2e-output.txt
 .claude/policy-state/

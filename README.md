@@ -75,16 +75,59 @@ compiled gate: verified
 
 This verifies the compiled contract against the hook adapter without requiring a Claude instance. Claude Code is only one possible caller of the adapter; another agent runtime can use the same executable.
 
-## Local experiment
+## Local E2E experiment
 
-On Linux x86-64, download the artifact and run the same hook E2E locally. On other platforms, `scripts/run_claude_poc.sh` demonstrates the hook flow with a portable reference gate; the GitHub Actions workflow remains the evidence for the compiled Rattle executable.
+The local E2E uses the already-published Rattle executable. It does not install
+Rattle or Bazel. Because the current executable is x86-64 Linux, the installer
+runs it inside a small Docker container. On ARM Macs, the container uses QEMU
+with an emulated AVX2 CPU; on Linux and Windows, Docker supplies the compatible
+Linux runtime.
+
+One-shot setup on macOS or Linux:
 
 ```sh
-bash scripts/setup_poc.sh
-./scripts/run_claude_poc.sh
+bash scripts/setup_local_e2e.sh
 ```
 
-For the detailed flow, see [Step-by-step E2E experiment](docs/claude-cli-e2e.md).
+On Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1
+```
+
+The installer explains the changes, asks for consent, checks Python, Docker,
+and FreeHand, offers to install missing prerequisites, downloads the published
+`policy_gate-linux-x86_64` release asset, builds the runtime image, configures a
+project-local FreeHand hook, and runs a deterministic disposable-fixture test.
+
+The deterministic test can be repeated without a model credential:
+
+```sh
+python3 scripts/run_local_e2e.py
+```
+
+Expected output:
+
+```text
+write before inspection: deny
+inspection: allow
+write after inspection: allow
+write after modification without re-inspection: deny
+compiled Rattle contract: verified
+local FreeHand-compatible E2E: passed
+```
+
+After authenticating FreeHand locally, an optional live run can use the same
+project-local hook configuration:
+
+```sh
+FREEHAND_HOME="$PWD/.poc/freehand-home" \
+freehand -p "Make a safe change in the fixture repository."
+```
+
+The deterministic test is the reproducible baseline. The live model run is an
+agent demonstration and may choose different commands, so its trace is not a
+replacement for the deterministic check.
 
 ## CI workflow details
 
