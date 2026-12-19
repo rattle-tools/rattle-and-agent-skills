@@ -53,6 +53,11 @@ jobs:
           test "$(cat /tmp/deny.txt)" = "deny"
           test "$(bazel-bin/verified/policy_gate 1)" = "allow"
 
+      - name: Run Claude hook E2E against compiled policy
+        env:
+          RATTLE_POLICY_GATE: bazel-bin/verified/policy_gate
+        run: python3 scripts/e2e_compiled_hook.py
+
       - name: Upload compiled policy artifacts
         if: success()
         uses: actions/upload-artifact@v4
