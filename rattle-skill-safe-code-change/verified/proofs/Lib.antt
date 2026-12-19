@@ -1,8 +1,9 @@
 from RattleGenerated.Prelude use ThisTarget
+from Rattle.verified_policy.crate.needs use
+    can_write-returns-goal, can_report_success-returns-goal
+
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
-pub from Rattle.verified_policy.crate.needs use can_write-returns-goal
-pub can_write-returns {𝓁} : can_write-returns-goal {𝓁}
+pub can_write-returns : can_write-returns-goal {𝓁}
 can_write-returns known = grind_qf
-pub from Rattle.verified_policy.crate.needs use can_report_success-returns-goal
-pub can_report_success-returns {𝓁} : can_report_success-returns-goal {𝓁}
+pub can_report_success-returns : can_report_success-returns-goal {𝓁}
 can_report_success-returns known = grind_qf
