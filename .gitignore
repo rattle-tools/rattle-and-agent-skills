@@ -9,3 +9,4 @@ __pycache__/
 e2e-output.txt
 .claude/policy-state/
 .claude/settings.local.json
+.claude/settings.local.json.backup.*

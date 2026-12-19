@@ -50,12 +50,7 @@ if ($Runtime -eq 'claude') {
     }
     if (-not (Has-Command 'claude')) { throw 'Claude Code is not on PATH after installation.' }
 } else {
-    if (-not (Has-Command 'freehand')) {
-        $answer = Read-Host 'FreeHand is missing. Install freehand-ai with pip? [y/N]'
-        if ($answer -notmatch '^(y|yes)$') { throw 'FreeHand is required.' }
-        & $Python -m pip install --user freehand-ai
-    }
-    if (-not (Has-Command 'freehand')) { throw 'FreeHand is not on PATH after installation.' }
+    throw 'Native Windows FreeHand is not supported by the current FreeHand release. Run this setup inside WSL2, or select Claude Code on Windows.'
 }
 
 & $Python scripts/download_policy_artifact.py
@@ -63,6 +58,11 @@ docker build --tag rattle-policy-runtime:local docker/policy-runtime
 New-Item -ItemType Directory -Force .poc/freehand-home, .poc/fixture, .claude/policy-state | Out-Null
 
 if ($Runtime -eq 'claude') {
+    if (Test-Path .claude/settings.local.json) {
+        $backup = ".claude/settings.local.json.backup.$(Get-Date -Format yyyyMMddHHmmss)"
+        Copy-Item .claude/settings.local.json $backup
+        Write-Host "Backed up existing .claude/settings.local.json to $backup"
+    }
     $Hook = (Join-Path $Root '.claude/hooks/policy_hook.py').Replace('\', '/')
     $Settings = @"
 {

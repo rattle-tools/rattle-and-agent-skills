@@ -113,6 +113,10 @@ docker build --tag rattle-policy-runtime:local docker/policy-runtime
 mkdir -p .poc/freehand-home .poc/fixture .claude/policy-state
 
 if [ "$RUNTIME" = "claude" ]; then
+  if [ -f .claude/settings.local.json ]; then
+    cp .claude/settings.local.json ".claude/settings.local.json.backup.$(date +%Y%m%d%H%M%S)"
+    say "Backed up existing .claude/settings.local.json before updating the hook."
+  fi
   cat > .claude/settings.local.json <<EOF
 {
   "hooks": {

@@ -12,7 +12,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = pathlib.Path(os.environ.get("RATTLE_POLICY_DIR", ROOT / ".poc")).resolve()
 RELEASE_URL = os.environ.get(
     "RATTLE_POLICY_RELEASE_URL",
-    "https://github.com/rattle-tools/rattle-and-agent-skills/releases/latest/download/policy_gate-linux-x86_64",
+    "https://github.com/rattle-tools/rattle-and-agent-skills/releases/download/v0.1.0/policy_gate-linux-x86_64",
+)
+EXPECTED_SHA256 = os.environ.get(
+    "RATTLE_POLICY_SHA256",
+    "4bd73b9ff8880f96f0cd443f78d8512cb332a229c01985157c4980bb451e29de",
 )
 
 
@@ -36,6 +40,11 @@ def main() -> int:
             "The project must publish policy_gate-linux-x86_64 as a GitHub Release asset first."
         )
     digest = hashlib.sha256(content).hexdigest()
+    if digest != EXPECTED_SHA256:
+        binary.unlink(missing_ok=True)
+        raise SystemExit(
+            f"Downloaded policy_gate checksum mismatch: expected {EXPECTED_SHA256}, got {digest}."
+        )
     (OUT / "artifact.json").write_text(json.dumps({
         "url": RELEASE_URL,
         "sha256": digest,

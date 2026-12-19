@@ -89,7 +89,9 @@ One-shot setup on macOS or Linux:
 bash scripts/setup_local_e2e.sh
 ```
 
-On Windows PowerShell:
+On Windows, the PowerShell installer supports Claude Code natively. The current
+FreeHand release is not advertised as native Windows support; use WSL2 for the
+FreeHand path.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/setup_local_e2e.ps1

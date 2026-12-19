@@ -3,23 +3,23 @@
 
 FreeHand gives the hook the proposed bash command as JSON. This adapter keeps
 inspection state per project and delegates the allow/deny decision to the
-compiled policy through policy_gate_runner.py.
+compiled policy through policy_gate_runner.py. Command parsing is intentionally
+conservative: unrecognized commands do not count as inspection.
 """
 from __future__ import annotations
 
 import json
 import os
 import pathlib
-import re
+import shlex
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATE_NAME = ".poc/freehand-policy-state.json"
 RUNNER = ROOT / "scripts" / "policy_gate_runner.py"
-
-READ_RE = re.compile(r"^(?:cat|head|tail|sed|grep|rg|find|ls|pwd|git\s+(?:show|diff|status))\b")
-WRITE_RE = re.compile(r"(?:>|>>|\b(?:tee|touch|rm|mv|cp|mkdir|perl\s+-i|sed\s+-i)\b)")
+READ_COMMANDS = {"cat", "head", "tail", "sed", "grep", "rg", "find", "ls", "pwd"}
+WRITE_COMMANDS = {"tee", "touch", "rm", "mv", "cp", "mkdir", "perl"}
 
 
 def state_path(cwd: pathlib.Path) -> pathlib.Path:
@@ -39,17 +39,82 @@ def save(cwd: pathlib.Path, paths: set[str]) -> None:
     path.write_text(json.dumps({"paths": sorted(paths)}, indent=2) + "\n")
 
 
-def normalize_target(cwd: pathlib.Path, command: str) -> str:
-    match = re.search(r"(?:>|>>|\b(?:cat|head|tail|sed|grep|rg|find|ls)\s+)([^\s|;&]+)", command)
-    if not match:
-        return str(cwd)
-    value = match.group(1).strip("'\"")
-    return str((cwd / value).resolve())
+def tokens(command: str) -> list[str]:
+    try:
+        return shlex.split(command, posix=True)
+    except ValueError:
+        return []
 
 
-def is_inspected(cwd: pathlib.Path, target: str) -> bool:
-    target_path = pathlib.Path(target)
-    return any(target_path == pathlib.Path(item) or pathlib.Path(item) in target_path.parents for item in load(cwd))
+def command_name(parts: list[str]) -> str:
+    if not parts:
+        return ""
+    if parts[0] == "git" and len(parts) > 1:
+        return f"git {parts[1]}"
+    return pathlib.Path(parts[0]).name
+
+
+def positional(parts: list[str]) -> list[str]:
+    """Return non-option arguments, excluding a command's option values."""
+    values: list[str] = []
+    skip_next = False
+    for part in parts:
+        if skip_next:
+            skip_next = False
+            continue
+        if part in {"-e", "--expression", "-f", "--file"}:
+            skip_next = True
+            continue
+        if part.startswith("-") and part != "-":
+            continue
+        values.append(part)
+    return values
+
+
+def target_values(cwd: pathlib.Path, command: str) -> list[pathlib.Path]:
+    parts = tokens(command)
+    if not parts:
+        return [cwd]
+    name = command_name(parts)
+    if name in {"pwd", "git status", "git diff", "git show"}:
+        return [cwd]
+    if ">" in parts or ">>" in parts:
+        values = [parts[index + 1] for index, part in enumerate(parts[:-1]) if part in {">", ">>"}]
+    elif name == "sed":
+        values = positional(parts[1:])[1:]
+    elif name in {"grep", "rg"}:
+        values = positional(parts[1:])[1:]
+    elif name in {"head", "tail", "cat", "find", "ls"}:
+        values = positional(parts[1:])
+    elif name in WRITE_COMMANDS:
+        values = positional(parts[1:])[-1:]
+    else:
+        values = []
+    if not values:
+        return [cwd]
+    result = []
+    for value in values:
+        path = pathlib.Path(value)
+        if not path.is_absolute():
+            path = cwd / path
+        result.append(path.resolve(strict=False))
+    return result
+
+
+def is_read(command: str) -> bool:
+    name = command_name(tokens(command))
+    return name in READ_COMMANDS or name in {"git status", "git diff", "git show"}
+
+
+def is_write(command: str) -> bool:
+    parts = tokens(command)
+    return any(part in {">", ">>"} for part in parts) or command_name(parts) in WRITE_COMMANDS or (
+        command_name(parts) == "sed" and "-i" in parts
+    ) or "2>" in command
+
+
+def is_inspected(cwd: pathlib.Path, target: pathlib.Path) -> bool:
+    return any(target == pathlib.Path(item) or pathlib.Path(item) in target.parents for item in load(cwd))
 
 
 def gate(cwd: pathlib.Path, state: str) -> bool:
@@ -70,11 +135,11 @@ def main() -> int:
     cwd = pathlib.Path(event.get("cwd", os.getcwd())).resolve()
     command = str(event.get("command", ""))
     event_name = event.get("event", "")
-    target = normalize_target(cwd, command)
+    targets = target_values(cwd, command)
 
-    if event_name == "pre_bash" and WRITE_RE.search(command):
-        if not is_inspected(cwd, target):
-            print("Rattle policy denied: inspect the target before writing", file=sys.stderr)
+    if event_name == "pre_bash" and is_write(command):
+        if not all(is_inspected(cwd, target) for target in targets):
+            print("Rattle policy denied: inspect every write target before writing", file=sys.stderr)
             return 1
         if not gate(cwd, "1"):
             print("Rattle policy denied the write", file=sys.stderr)
@@ -83,10 +148,13 @@ def main() -> int:
 
     if event_name == "post_bash" and int(event.get("exit_code", 0)) == 0:
         paths = load(cwd)
-        if READ_RE.search(command):
-            paths.update({target, str(pathlib.Path(target).parent)})
-        elif WRITE_RE.search(command):
-            paths = {item for item in paths if item != target and item != str(pathlib.Path(target).parent)}
+        if is_write(command):
+            written = {str(target) for target in targets}
+            written_parents = {str(target.parent) for target in targets}
+            paths = {item for item in paths if item not in written and item not in written_parents}
+        elif is_read(command):
+            for target in targets:
+                paths.update({str(target), str(target.parent)})
         save(cwd, paths)
     return 0
 
