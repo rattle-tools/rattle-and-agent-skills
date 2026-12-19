@@ -55,7 +55,7 @@ The local launcher uses `scripts/policy_gate_portable.py` on macOS because the R
 
 ## 4. Verify the compiled policy path
 
-The GitHub Actions workflow runs the same hook with the compiled Rattle executable:
+The GitHub Actions workflow runs the same hook with the compiled Rattle executable. It does not start Claude; it sends controlled Claude Code-compatible hook events to the adapter.
 
 ```text
 RATTLE_POLICY_GATE=bazel-bin/verified/policy_gate

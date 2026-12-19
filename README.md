@@ -52,33 +52,45 @@ Claude chooses the skill from its description. It does not need the skill name i
 
 The native Linux GitHub Actions run proves the compiled path. The local macOS helper uses a small portable reference gate because the current Rattle executable targets x86-64 Linux.
 
-## One-command setup
+## Run the compiled-contract experiment in GitHub Actions
 
-From the repository root, run:
+This is the supported cross-platform path. It does not install Claude and does not require an Anthropic API key. GitHub Actions runs the compiled Rattle executable and feeds the Claude-compatible hook controlled tool events.
+
+1. Fork this repository.
+2. Open the **Actions** tab in your fork and enable workflows if GitHub asks.
+3. Select **Rattle skill policy proof**.
+4. Click **Run workflow** on the `main` branch.
+5. Open the completed run and inspect the **Run Claude hook E2E against compiled policy** step.
+6. Download `rattle-verified-policy` from the **Artifacts** section.
+
+The expected proof is:
+
+```text
+before inspection: deny
+after unrelated inspection: deny
+after target-directory inspection: allow
+after write: deny until re-inspection
+compiled gate: verified
+```
+
+This verifies the compiled contract against the hook adapter without requiring a Claude instance. Claude Code is only one possible caller of the adapter; another agent runtime can use the same executable.
+
+## Local experiment
+
+On Linux x86-64, download the artifact and run the same hook E2E locally. On other platforms, `scripts/run_claude_poc.sh` demonstrates the hook flow with a portable reference gate; the GitHub Actions workflow remains the evidence for the compiled Rattle executable.
 
 ```sh
 bash scripts/setup_poc.sh
-```
-
-The command checks Python, installs Claude Code with npm if it is missing, creates the local experiment state, and prepares the runnable Claude experiment.
-
-## Start the experiment
-
-After setup, run:
-
-```sh
 ./scripts/run_claude_poc.sh
 ```
 
-The step-by-step guide explains the prompt, hook flow, expected denial, successful retry, and the compiled CI proof:
+For the detailed flow, see [Step-by-step E2E experiment](docs/claude-cli-e2e.md).
 
-[Step-by-step E2E experiment](docs/claude-cli-e2e.md)
+## CI workflow details
 
-## CI proof and artifact
+The workflow is `.github/workflows/rattle-skill-proof.yml`. It proves the Rattle policy, rejects the intentionally unsafe policy, tests the compiled gate with states `0` and `1`, runs the Claude-compatible hook E2E harness, and uploads `rattle-verified-policy`.
 
-The workflow is `.github/workflows/rattle-skill-proof.yml`. It proves the Rattle policy, rejects the intentionally unsafe policy, tests the compiled gate with states `0` and `1`, runs the Claude hook E2E harness, and uploads `rattle-verified-policy`.
-
-The artifact contains the compiled `policy_gate` executable and Rattle proof outputs. Download it from the successful workflow run's **Artifacts** section.
+The artifact contains the compiled `policy_gate` executable and Rattle proof outputs.
 
 ## Limitations
 
