@@ -37,10 +37,11 @@
     <section class="story-section split" id="problem" data-step="1">
       <div class="chapter-copy">
         <p class="chapter-number">01 — THE PROBLEM SPACE</p>
-        <h2>How do we trust an end-to-end agent run?</h2>
-        <p>The model can choose different tools and steps, but the behaviors we promise still need to hold on every path.</p>
+        <h2>Agent Skills must complete end-to-end tasks in an open-ended environment.</h2>
+        <p>The model may take different paths, but the behavior we promise must hold on every path.</p>
+        <p>Evaluation datasets show what happened in sampled runs. They do not prove that a critical rule holds for every untested execution.</p>
         <div class="trace-card"><span class="definition-label">One request, different executions</span><div><code>Read → Write</code><b>safe path</b></div><div><code>Write → retry</code><b>unsafe first action</b></div></div>
-        <p class="rule-lead">Control the critical boundary:</p>
+        <p class="rule-lead">We need to control the critical actions, not prescribe the entire agent path.</p>
         <div class="rule-definition"><span class="definition-label">The POC rule</span><strong>Write only after inspection.</strong><span>Same action. Different state. Different decision.</span></div>
       </div>
       <div class="visual-card prompt-card">
