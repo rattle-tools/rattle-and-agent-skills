@@ -57,13 +57,16 @@
     <section class="story-section split reverse" data-step="2">
       <div class="chapter-copy">
         <p class="chapter-number">02 — THE EVALUATION PROBLEM</p>
-        <h2>Behavior creates a huge test space.</h2>
-        <p>An Agent Skill is a branching trace: different tools, orders, failures, retries, and states. Evaluation datasets sample some traces. More datasets increase confidence, but they do not prove the rule holds across the modeled state space.</p>
+        <h2>Why not use the tools we already have?</h2>
+        <p>Skills, scripts, hooks, and tests are useful—but each covers a different part of the problem. None alone proves that a state-based rule holds across the agent’s changing paths.</p>
         <div class="comparison-list">
-          <div><b>Before Rattle</b><span>keep adding examples to cover more traces</span></div>
-          <div><b>Target rule</b><span>every write must satisfy inspected-before-write</span></div>
-          <div><b>Still needed</b><span>one E2E test to prove the hook and runtime are connected</span></div>
-          <div class="missing-row"><b>The gap</b><span>testing examples is not the same as proving an invariant</span></div>
+          <div><b>Skill instructions</b><span>tell the model what behavior we want</span></div>
+          <div><b>Scripts / workflows</b><span>make a predefined sequence deterministic</span></div>
+          <div><b>Hooks</b><span>can block selected actions with hand-written checks</span></div>
+          <div><b>Other languages</b><span>can implement the check, but correctness is still on the author</span></div>
+          <div><b>Tests / evals</b><span>sample traces we remembered to run</span></div>
+          <div class="missing-row"><b>The gap</b><span>none proves the rule itself across changing states and paths</span></div>
+          <div class="rattle-row"><b>Rattle</b><span>formalizes the state rule, checks it, and compiles the executable gate</span></div>
         </div>
       </div>
       <div class="visual-card gap-card">
