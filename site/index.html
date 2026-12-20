@@ -36,16 +36,11 @@
     <section class="story-section split" id="problem" data-step="1">
       <div class="chapter-copy">
         <p class="chapter-number">01 — THE PROBLEM SPACE</p>
-        <h2>Agent Skills run in an open-ended loop.</h2>
-        <p>A normal script can prescribe one exact sequence. An Agent Skill guides a model that may choose different tools, take detours, or retry after a failure. The same request can produce different action traces.</p>
-        <div class="trace-card"><span class="definition-label">Possible traces for one request</span><div><code>Read → Write</code><b>safe path</b></div><div><code>Glob → Edit</code><b>different path</b></div><div><code>Write → Read → retry</code><b>unsafe first action</b></div></div>
-        <p class="rule-lead">That is why the Skill needs a behavioral rule: a condition on what the agent may do, given what happened before.</p>
-        <div class="rule-definition"><span class="definition-label">The rule in this POC</span><strong>An agent may write a target only after it has inspected that target.</strong><span>The same write must be denied in one state and allowed in another.</span></div>
-        <div class="rule-list">
-          <div><span class="rule-icon">01</span><span>Before inspection: writing is not authorized.</span></div>
-          <div><span class="rule-icon">02</span><span>After inspection: the write may be authorized.</span></div>
-          <div><span class="rule-icon">03</span><span>After the file changes: inspect again.</span></div>
-        </div>
+        <h2>Agent Skills are not fixed scripts.</h2>
+        <p>The model chooses its next action, so one request can produce different traces.</p>
+        <div class="trace-card"><span class="definition-label">One request, different paths</span><div><code>Read → Write</code><b>safe path</b></div><div><code>Write → retry</code><b>unsafe first action</b></div></div>
+        <p class="rule-lead">We need a rule over the sequence:</p>
+        <div class="rule-definition"><span class="definition-label">The POC rule</span><strong>Write only after inspection.</strong><span>Same action. Different state. Different decision.</span></div>
       </div>
       <div class="visual-card prompt-card">
         <div class="card-label">A rule about sequence</div>
@@ -60,15 +55,14 @@
 
     <section class="story-section split reverse" data-step="2">
       <div class="chapter-copy">
-        <p class="chapter-number">02 — THE VERIFICATION GAP</p>
-        <h2>Why not use what we already have?</h2>
-        <p>We can already write the rule in a Skill, add a hook, use scripts, or build a deterministic workflow. These are useful—but they provide different kinds of guarantees.</p>
+        <p class="chapter-number">02 — THE EVALUATION PROBLEM</p>
+        <h2>Behavior creates a huge test space.</h2>
+        <p>An Agent Skill is a branching trace: different tools, orders, failures, retries, and states. Evaluation datasets sample some traces. More datasets increase confidence, but they do not prove the rule holds across the modeled state space.</p>
         <div class="comparison-list">
-          <div><b>Skill.md</b><span>tells the model what we want</span></div>
-          <div><b>Scripts / workflows</b><span>can make a predefined sequence deterministic</span></div>
-          <div><b>Hook</b><span>blocks selected actions with hand-written logic</span></div>
-          <div><b>Tests</b><span>check examples we remembered to try</span></div>
-          <div class="missing-row"><b>Remaining question</b><span>is the policy itself correct, and can the same rule guard different agent runtimes?</span></div>
+          <div><b>Before Rattle</b><span>keep adding examples to cover more traces</span></div>
+          <div><b>Target rule</b><span>every write must satisfy inspected-before-write</span></div>
+          <div><b>Still needed</b><span>one E2E test to prove the hook and runtime are connected</span></div>
+          <div class="missing-row"><b>The gap</b><span>testing examples is not the same as proving an invariant</span></div>
         </div>
       </div>
       <div class="visual-card gap-card">
