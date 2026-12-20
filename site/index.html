@@ -37,10 +37,10 @@
     <section class="story-section split" id="problem" data-step="1">
       <div class="chapter-copy">
         <p class="chapter-number">01 — THE PROBLEM SPACE</p>
-        <h2>Agent Skills are not fixed scripts.</h2>
-        <p>The model chooses its next action, so one request can produce different traces.</p>
-        <div class="trace-card"><span class="definition-label">One request, different paths</span><div><code>Read → Write</code><b>safe path</b></div><div><code>Write → retry</code><b>unsafe first action</b></div></div>
-        <p class="rule-lead">We need a rule over the sequence:</p>
+        <h2>How do we trust an end-to-end agent run?</h2>
+        <p>The model can choose different tools and steps, but the behaviors we promise still need to hold on every path.</p>
+        <div class="trace-card"><span class="definition-label">One request, different executions</span><div><code>Read → Write</code><b>safe path</b></div><div><code>Write → retry</code><b>unsafe first action</b></div></div>
+        <p class="rule-lead">Control the critical boundary:</p>
         <div class="rule-definition"><span class="definition-label">The POC rule</span><strong>Write only after inspection.</strong><span>Same action. Different state. Different decision.</span></div>
       </div>
       <div class="visual-card prompt-card">
@@ -50,7 +50,7 @@
         <div class="prompt-line deny-line">Policy result: DENY</div>
         <div class="prompt-line muted">after Read target.txt → INSPECTED</div>
         <div class="prompt-line allow-line">same request → ALLOW</div>
-        <div class="card-foot"><span class="dot amber"></span> The action depends on what happened before</div>
+        <div class="card-foot"><span class="dot amber"></span> The agent chooses the path. The policy controls the write.</div>
       </div>
     </section>
 
