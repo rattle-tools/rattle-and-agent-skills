@@ -7,6 +7,7 @@ const terminalBody = document.getElementById('terminalBody');
 const decisionPanel = document.getElementById('decisionPanel');
 const decisionWord = decisionPanel.querySelector('.decision-word');
 const decisionReason = document.getElementById('decisionReason');
+const decisionAnnouncement = document.getElementById('decisionAnnouncement');
 
 const e2eScenes = [
   {
@@ -38,8 +39,12 @@ function renderScene(index) {
   decisionPanel.className = `decision-panel ${scene.stateClass}`;
   decisionWord.textContent = scene.word;
   decisionReason.textContent = scene.reason;
+  decisionAnnouncement.textContent = `Policy state: ${scene.state.toLowerCase()}. Decision: ${scene.word.toLowerCase()}, ${scene.reason}.`;
   terminalBody.innerHTML = scene.lines.map((line, lineIndex) => `<p class="${lineIndex === scene.lines.length - 1 ? scene.tone : ''}">${line}</p>`).join('');
-  e2eSteps.forEach((step, stepIndex) => step.classList.toggle('active', stepIndex === index));
+  e2eSteps.forEach((step, stepIndex) => {
+    step.classList.toggle('active', stepIndex === index);
+    step.setAttribute('aria-pressed', String(stepIndex === index));
+  });
 }
 
 e2eSteps.forEach((step, index) => step.addEventListener('click', () => renderScene(index)));

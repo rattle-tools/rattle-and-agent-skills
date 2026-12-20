@@ -8,20 +8,21 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to story</a>
   <header class="topbar">
-    <a class="wordmark" href="#top">RATTLE <span>×</span> AGENT SKILLS</a>
+    <a class="wordmark" href="#main-content">RATTLE <span>×</span> AGENT SKILLS</a>
     <div class="topbar-actions">
       <span class="progress-label" id="progressLabel">01 / 08</span>
       <a class="quiet-link" href="https://github.com/rattle-tools/rattle-and-agent-skills">GitHub ↗</a>
     </div>
   </header>
 
-  <main id="top">
+  <main id="main-content">
     <section class="hero story-section" data-step="0">
       <div class="hero-copy">
         <p class="eyebrow">A small proof of concept</p>
         <h1>When an Agent Skill becomes enforceable.</h1>
-        <p class="lede">An agent can be told how to behave. This story asks a harder question: can one of those behavioral rules be proved and enforced before the agent acts?</p>
+        <p class="lede">An Agent Skill is a set of instructions that guides how an AI agent uses tools. This story asks a harder question: can one of those behavioral rules be proved and enforced before the agent acts?</p>
         <a class="start-button" href="#problem">Start with the problem <span>↓</span></a>
       </div>
       <div class="hero-visual" aria-hidden="true">
@@ -66,7 +67,7 @@
         </div>
       </div>
       <div class="visual-card gap-card">
-        <div class="gap-stack"><div class="stack-item skill-stack">Predefined script: fixed sequence</div><div class="stack-item hook-stack">Agent workflow: actions vary</div><div class="stack-item test-stack">Policy: must hold at the boundary</div></div>
+        <div class="gap-stack"><div class="stack-item skill-stack">Predefined script: fixed, reproducible sequence</div><div class="stack-item hook-stack">Agent workflow: actions vary</div><div class="stack-item test-stack">Policy: must hold at the boundary</div></div>
         <div class="gap-result"><span class="cross">?</span><span>determinism is not automatically proof</span></div>
       </div>
     </section>
@@ -141,12 +142,13 @@
           <div class="terminal-body" id="terminalBody"><p class="terminal-muted">waiting for an agent action...</p></div>
         </div>
         <div class="decision-panel" id="decisionPanel"><span class="decision-word">READY</span><small id="decisionReason">The hook is waiting.</small></div>
+        <p class="sr-only" id="decisionAnnouncement" aria-live="polite">Policy state: not inspected. Decision: ready.</p>
       </div>
       <div class="e2e-steps" aria-label="E2E sequence">
-        <article class="e2e-step active" data-e2e="0"><span>01</span><strong>Write too early</strong><small>policy_gate(0)</small></article>
-        <article class="e2e-step" data-e2e="1"><span>02</span><strong>Inspect target</strong><small>state becomes INSPECTED</small></article>
-        <article class="e2e-step" data-e2e="2"><span>03</span><strong>Retry the write</strong><small>policy_gate(1)</small></article>
-        <article class="e2e-step" data-e2e="3"><span>04</span><strong>Change invalidates state</strong><small>inspect again before writing</small></article>
+        <button class="e2e-step active" type="button" aria-pressed="true" data-e2e="0"><span>01</span><strong>Write too early</strong><small>policy_gate(0)</small></button>
+        <button class="e2e-step" type="button" aria-pressed="false" data-e2e="1"><span>02</span><strong>Inspect target</strong><small>state becomes INSPECTED</small></button>
+        <button class="e2e-step" type="button" aria-pressed="false" data-e2e="2"><span>03</span><strong>Retry the write</strong><small>policy_gate(1)</small></button>
+        <button class="e2e-step" type="button" aria-pressed="false" data-e2e="3"><span>04</span><strong>Change invalidates state</strong><small>inspect again before writing</small></button>
       </div>
     </section>
 
