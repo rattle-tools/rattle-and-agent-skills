@@ -2,6 +2,13 @@
 
 This project connects a formally verified Rattle policy to a Claude Code skill and hook.
 
+## Explore the POC visually
+
+[Open the interactive story of Agent Skills, Rattle, and the local E2E flow](https://rattle-tools.github.io/rattle-and-agent-skills/)
+
+The story explains the problem space first, then shows how a selected behavioral
+rule becomes a proved and compiled policy gate enforced by a runtime hook.
+
 ## Why
 
 Agent Skills are behavioral policies, not just prompt templates. They say things such as:
