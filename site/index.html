@@ -21,8 +21,8 @@
       <div class="hero-copy">
         <p class="eyebrow">A small proof of concept</p>
         <h1>When an Agent Skill becomes enforceable.</h1>
-        <p class="lede">A scrollable story about the space between telling an agent what to do and proving that a critical rule was followed.</p>
-        <a class="start-button" href="#problem">Start the story <span>↓</span></a>
+        <p class="lede">An agent can be told how to behave. This story asks a harder question: can one of those behavioral rules be proved and enforced before the agent acts?</p>
+        <a class="start-button" href="#problem">Start with the problem <span>↓</span></a>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -36,30 +36,37 @@
     <section class="story-section split" id="problem" data-step="1">
       <div class="chapter-copy">
         <p class="chapter-number">01 — THE PROBLEM SPACE</p>
-        <h2>Agent Skills are behavioral policies.</h2>
-        <p>A Skill does more than describe a task. It defines how an agent should behave while changing the world.</p>
+        <h2>What is a behavioral rule?</h2>
+        <p>It is not just an instruction or a desired final answer. It is a constraint on an agent’s actions and on the order in which those actions may happen.</p>
+        <div class="rule-definition"><span class="definition-label">The rule in this POC</span><strong>An agent may write a target only after it has inspected that target.</strong><span>That means the same write should be denied in one state and allowed in another.</span></div>
         <div class="rule-list">
-          <div><span class="rule-icon">01</span><span>Inspect the target before editing.</span></div>
-          <div><span class="rule-icon">02</span><span>Make the smallest safe change.</span></div>
-          <div><span class="rule-icon">03</span><span>Run relevant tests before claiming success.</span></div>
+          <div><span class="rule-icon">01</span><span>Before inspection: writing is not authorized.</span></div>
+          <div><span class="rule-icon">02</span><span>After inspection: the write may be authorized.</span></div>
+          <div><span class="rule-icon">03</span><span>After the file changes: inspect again.</span></div>
         </div>
       </div>
       <div class="visual-card prompt-card">
-        <div class="card-label">A natural-language Skill</div>
-        <div class="prompt-line muted"># Safe repository change</div>
-        <div class="prompt-line">Inspect the target before editing it.</div>
-        <div class="prompt-line">Run the relevant tests after changes.</div>
-        <div class="prompt-line">Report the actual result.</div>
-        <div class="card-foot"><span class="dot amber"></span> Instructions describe intent</div>
+        <div class="card-label">A rule about sequence</div>
+        <div class="prompt-line muted">state: NOT INSPECTED</div>
+        <div class="prompt-line">Agent requests: Write target.txt</div>
+        <div class="prompt-line deny-line">Policy result: DENY</div>
+        <div class="prompt-line muted">after Read target.txt → INSPECTED</div>
+        <div class="prompt-line allow-line">same request → ALLOW</div>
+        <div class="card-foot"><span class="dot amber"></span> The action depends on what happened before</div>
       </div>
     </section>
 
     <section class="story-section split reverse" data-step="2">
       <div class="chapter-copy">
         <p class="chapter-number">02 — THE VERIFICATION GAP</p>
-        <h2>Instructions are not guarantees.</h2>
-        <p>The model may understand the rule. A hook may block a particular command. Tests may cover examples. None of those, alone, proves the behavioral rule for every modeled state.</p>
-        <div class="gap-arrow"><span>describes</span><b>→</b><span>does not prove</span></div>
+        <h2>Why not use what we already have?</h2>
+        <p>We can already write the rule in a Skill, add a hook, and create tests. Each helps—but they solve a different part of the problem.</p>
+        <div class="comparison-list">
+          <div><b>Skill.md</b><span>tells the model what we want</span></div>
+          <div><b>Hook</b><span>blocks selected actions with hand-written logic</span></div>
+          <div><b>Tests</b><span>check examples we remembered to try</span></div>
+          <div class="missing-row"><b>Missing link</b><span>a proved rule connected to the executable decision</span></div>
+        </div>
       </div>
       <div class="visual-card gap-card">
         <div class="gap-stack"><div class="stack-item skill-stack">Markdown Skill</div><div class="stack-item hook-stack">Hook rule</div><div class="stack-item test-stack">Example tests</div></div>
@@ -71,7 +78,7 @@
       <div class="chapter-copy">
         <p class="chapter-number">03 — WHERE RATTLE FITS</p>
         <h2>Formalize one rule. Prove it. Compile it.</h2>
-        <p>Rattle is not a compiler for the whole Markdown Skill. It is an enforcement layer for selected behavioral contracts.</p>
+        <p>Rattle does not replace the Skill, the hook, or the tests. It adds the missing link: a selected behavioral rule becomes a contract that is checked at build time and then called at the exact decision point.</p>
         <div class="contract-note">The POC formalizes one rule: a write is allowed only after inspection.</div>
       </div>
       <div class="visual-card code-card">
