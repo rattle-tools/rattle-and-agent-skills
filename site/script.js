@@ -68,3 +68,11 @@ const e2eObserver = new IntersectionObserver((entries) => {
 e2eSteps.forEach((step) => e2eObserver.observe(step));
 
 renderScene(0);
+
+const heroVisual = document.querySelector('.hero-visual');
+const motionToggle = document.querySelector('.hero-motion-toggle');
+motionToggle.addEventListener('click', () => {
+  const paused = heroVisual.classList.toggle('motion-paused');
+  motionToggle.setAttribute('aria-pressed', String(paused));
+  motionToggle.textContent = paused ? 'Play animation' : 'Pause animation';
+});

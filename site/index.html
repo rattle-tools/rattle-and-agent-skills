@@ -25,22 +25,71 @@
         <p class="lede">An Agent Skill is a set of instructions that guides how an AI agent uses tools. This story asks a harder question: can one of those behavioral rules be proved and enforced before the agent acts?</p>
         <a class="start-button" href="#problem">Start with the problem <span>↓</span></a>
       </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="hero-node">SKILL</div>
-        <div class="hero-node node-agent">AGENT</div>
-        <div class="hero-node node-policy">POLICY</div>
-        <div class="hero-line line-one"></div><div class="hero-line line-two"></div>
-      </div>
+      <figure class="hero-visual">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" class="assurance-diagram" role="img" aria-labelledby="assuranceTitle assuranceDesc" font-family="Helvetica, Arial, sans-serif">
+  <title id="assuranceTitle">Rattle: enforced order</title>
+  <desc id="assuranceDesc">Illustrative ordered execution: an Agent Skill proceeds through verify, act, and log. A shortcut that skips step 2 is blocked. Rattle-backed runtime enforcement checks the specified ordering rule; this illustration does not assert that every task completes correctly.</desc>
+
+  <!-- title -->
+  <text x="640" y="82" text-anchor="middle" font-size="46" font-weight="800" letter-spacing="8" fill="#1f6b3a">RATTLE</text>
+  <text x="640" y="116" text-anchor="middle" font-size="17" font-weight="700" letter-spacing="5" fill="#4a7a5a">ENFORCED ORDER</text>
+
+  <!-- frame -->
+  <rect x="60" y="150" width="1160" height="440" rx="56" fill="#eef5ef" stroke="#2f8f4e" stroke-width="2.5"/>
+
+  <!-- agent skill -->
+  <circle cx="230" cy="400" r="104" fill="#c9d6f3"/>
+  <circle cx="230" cy="400" r="84" fill="#1a35e0"/>
+  <text x="230" y="395" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" letter-spacing="1">AGENT</text>
+  <text x="230" y="424" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" letter-spacing="1">SKILL</text>
+
+  <!-- main ordered path -->
+  <line x1="314" y1="400" x2="1060" y2="400" stroke="#8fa8e8" stroke-width="3"/>
+  <line x1="880" y1="400" x2="1060" y2="400" stroke="#2f8f4e" stroke-width="3"/>
+
+  <!-- stations -->
+  <g>
+    <circle class="order-station station-480" cx="480" cy="400" r="30" fill="#dff1e4" stroke="#2f8f4e" stroke-width="3"/>
+    <path d="M466 400 l10 10 l20 -20" fill="none" stroke="#2f8f4e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="480" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#1f6b3a">1  verify</text>
+
+    <circle class="order-station station-680" cx="680" cy="400" r="30" fill="#dff1e4" stroke="#2f8f4e" stroke-width="3"/>
+    <path d="M666 400 l10 10 l20 -20" fill="none" stroke="#2f8f4e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="680" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#1f6b3a">2  act</text>
+
+    <circle class="order-station station-880" cx="880" cy="400" r="30" fill="#dff1e4" stroke="#2f8f4e" stroke-width="3"/>
+    <path d="M866 400 l10 10 l20 -20" fill="none" stroke="#2f8f4e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="880" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#1f6b3a">3  log</text>
+  </g>
+
+  <!-- end: complete -->
+  <circle cx="1090" cy="400" r="36" fill="#2f8f4e"/>
+  <path d="M1074 400 l12 12 l23 -24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1090" y="468" text-anchor="middle" font-size="20" font-weight="700" fill="#1f6b3a">complete</text>
+
+  <!-- moving dots on main path -->
+  <circle class="execution-dot" cx="314" cy="400" r="7" fill="#1a35e0"/>
+  <circle class="execution-dot second-dot" cx="314" cy="400" r="7" fill="#1a35e0"/>
+
+  <!-- shortcut attempt: skips step 2, rejected -->
+  <path d="M300 340 C 420 230, 600 215, 800 240" fill="none" stroke="#9db3ee" stroke-width="3" stroke-dasharray="9 8"/>
+  <path class="blocked-flow" pathLength="100" d="M300 340 C420 230 600 215 800 240" fill="none" stroke="#d93a3a" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="826" cy="244" r="26" fill="#fdeaea" stroke="#d93a3a" stroke-width="3"/>
+  <path d="M815 233 l22 22 M837 233 l-22 22" stroke="#d93a3a" stroke-width="5" stroke-linecap="round"/>
+  <text x="826" y="298" text-anchor="middle" font-size="18" font-weight="700" fill="#d93a3a">step 2 skipped</text>
+</svg>
+        <button class="hero-motion-toggle" type="button" aria-pressed="false">Pause animation</button>
+      </figure>
     </section>
 
     <section class="story-section split" id="problem" data-step="1">
       <div class="chapter-copy">
         <p class="chapter-number">01 — THE PROBLEM SPACE</p>
-        <h2>How do we trust an end-to-end agent run?</h2>
-        <p>The model can choose different tools and steps, but the behaviors we promise still need to hold on every path.</p>
+        <h2>Agent Skills must complete end-to-end tasks in an open-ended environment.</h2>
+        <p>The model may take different paths, but the behavior we promise must hold on every path.</p>
+        <p>Evaluation datasets show what happened in sampled runs. They do not prove that a critical rule holds for every untested execution.</p>
         <div class="trace-card"><span class="definition-label">One request, different executions</span><div><code>Read → Write</code><b>safe path</b></div><div><code>Write → retry</code><b>unsafe first action</b></div></div>
-        <p class="rule-lead">Control the critical boundary:</p>
+        <p class="rule-lead">We need to control the critical actions, not prescribe the entire agent path.</p>
         <div class="rule-definition"><span class="definition-label">The POC rule</span><strong>Write only after inspection.</strong><span>Same action. Different state. Different decision.</span></div>
       </div>
       <div class="visual-card prompt-card">
