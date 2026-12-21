@@ -279,9 +279,28 @@ verified—not necessarily that the model's file change failed.
 ## 7. What does this experiment establish?
 
 It connects an agent's guarded tool actions to the compiled rule and checks the
-observed inspect-before-write sequence. The 39 regression tests also passed,
-including the compound-command bug, sibling isolation, stale inspection, and
-missing-receipt cases.
+observed inspect-before-write sequence. The 43 regression tests also passed,
+including the compound-command bug, sibling isolation, stale inspection,
+missing-receipt, and duplicate-hook cases.
+
+## 8. A real bug this E2E testing found
+
+Running the documented macOS/Linux path end to end from a fresh clone
+surfaced a real setup bug: the repository's committed `.claude/settings.json`
+already registers the policy hook (for the CI workflow). The installer used
+to also write `.claude/settings.local.json` with the same hook. Claude Code
+merges both settings files, so it ran the hook twice per file action. The
+second run of the hook always saw "not inspected"—the first run's `ALLOW`
+had already consumed it—so every live Claude Code write was silently denied
+right after being allowed, even though the agent did everything correctly.
+
+The fix: the installer now checks whether `.claude/settings.json` already
+registers the hook and skips writing a duplicate `settings.local.json` when
+it does. `scripts/test_claude_setup.py` locks this in as a regression test.
+This is exactly the gap this experiment is meant to surface—a runtime
+"success" result is not proof that enforcement ran, and the deterministic
+test alone did not catch this, because it never exercised the real installer
+against a live `claude` invocation.
 
 It does not prove all Agent Skill behavior, automatic skill selection, task
 quality, or a tamper-proof runtime. Correct enforcement still depends on the

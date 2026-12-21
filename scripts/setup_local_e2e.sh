@@ -113,11 +113,16 @@ docker build --tag rattle-policy-runtime:local docker/policy-runtime
 mkdir -p .poc/freehand-home .poc/fixture .claude/policy-state
 
 if [ "$RUNTIME" = "claude" ]; then
-  if [ -f .claude/settings.local.json ]; then
-    cp .claude/settings.local.json ".claude/settings.local.json.backup.$(date +%Y%m%d%H%M%S)"
-    say "Backed up existing .claude/settings.local.json before updating the hook."
-  fi
-  cat > .claude/settings.local.json <<EOF
+  if grep -q 'policy_hook\.py' .claude/settings.json 2>/dev/null; then
+    say "The committed .claude/settings.json already registers the policy hook."
+    say "Skipping .claude/settings.local.json to avoid running the hook twice per action,"
+    say "which would deny every write right after allowing it."
+  else
+    if [ -f .claude/settings.local.json ]; then
+      cp .claude/settings.local.json ".claude/settings.local.json.backup.$(date +%Y%m%d%H%M%S)"
+      say "Backed up existing .claude/settings.local.json before updating the hook."
+    fi
+    cat > .claude/settings.local.json <<EOF
 {
   "hooks": {
     "PreToolUse": [{"matcher": "Write|Edit|NotebookEdit", "hooks": [{"type": "command", "command": "python3 $ROOT/.claude/hooks/policy_hook.py"}]}],
@@ -125,6 +130,7 @@ if [ "$RUNTIME" = "claude" ]; then
   }
 }
 EOF
+  fi
 fi
 
 if [ "$RUNTIME" = "freehand" ]; then
