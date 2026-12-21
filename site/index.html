@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive story about verifying Agent Skill behavior with a compiled Rattle policy.">
-  <title>When an Agent Skill Becomes Enforceable</title>
+  <title>When an Agent Skill Becomes Provable</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,8 +21,8 @@
     <section class="hero story-section" data-step="0">
       <div class="hero-copy">
         <p class="eyebrow">A small proof of concept</p>
-        <h1>When an Agent Skill becomes enforceable.</h1>
-        <p class="lede">An Agent Skill is a set of instructions that guides how an AI agent uses tools. This story asks a harder question: can one of those behavioral rules be proved and enforced before the agent acts?</p>
+        <h1>When an Agent Skill becomes provable.</h1>
+        <p class="lede">An Agent Skill is a set of instructions that guides how an AI agent uses tools. Hooks and workflows can already enforce those instructions. This story asks a harder question: can the enforcement itself be proved correct, not just tested?</p>
         <a class="start-button" href="#problem">Start with the problem <span>↓</span></a>
       </div>
       <figure class="hero-visual">
@@ -107,20 +107,23 @@
       <div class="chapter-copy">
         <p class="chapter-number">02 — THE EVALUATION PROBLEM</p>
         <h2>Why not use the tools we already have?</h2>
-        <p>Skills, scripts, hooks, and tests are useful—but each covers a different part of the problem. None alone proves that a state-based rule holds across the agent’s changing paths.</p>
+        <p class="proof-message">Hooks enforce. Rattle mathematically proves the selected policy.</p>
         <div class="comparison-list">
-          <div><b>Skill instructions</b><span>tell the model what behavior we want</span></div>
-          <div><b>Scripts / workflows</b><span>make a predefined sequence deterministic</span></div>
-          <div><b>Hooks</b><span>can block selected actions with hand-written checks</span></div>
-          <div><b>Other languages</b><span>can implement the check, but correctness is still on the author</span></div>
-          <div><b>Tests / evals</b><span>sample traces we remembered to run</span></div>
-          <div class="missing-row"><b>The gap</b><span>none proves the rule itself across changing states and paths</span></div>
-          <div class="rattle-row"><b>Rattle</b><span>formalizes the state rule, checks it, and compiles the executable gate</span></div>
+          <div><b>Skill instructions</b><span>describe the behavior we want</span></div>
+          <div><b>Hooks</b><span>intercept actions and enforce conditions</span></div>
+          <div><b>Scripts / dynamic workflows</b><span>coordinate steps, branches, and retries</span></div>
+          <div><b>Tests / evals</b><span>check the executions we try</span></div>
+          <div class="rattle-row"><b>Rattle + harness</b><span>prove the decision code meets its contract, then enforce it through hooks</span></div>
         </div>
+        <p class="proof-scope">The proof covers every modeled input. Hook coverage, correct state tracking, and integration still need testing.</p>
       </div>
-      <div class="visual-card gap-card">
-        <div class="gap-stack"><div class="stack-item skill-stack">Predefined script: fixed, reproducible sequence</div><div class="stack-item hook-stack">Agent workflow: actions vary</div><div class="stack-item test-stack">Policy: must hold at the boundary</div></div>
-        <div class="gap-result"><span class="cross">?</span><span>determinism is not automatically proof</span></div>
+      <div class="visual-card refund-example">
+        <div class="card-label">Verify before refund</div>
+        <p class="refund-intro">A hook can block refunds until verification succeeds. Its decision code can still have a bug.</p>
+        <div class="refund-case"><span>NOT VERIFIED</span><strong>Refund → DENY</strong></div>
+        <div class="refund-case verified"><span>VERIFIED</span><strong>Refund → ALLOW</strong></div>
+        <div class="refund-proof"><span class="definition-label">Rattle proof obligation</span><strong>ALLOW requires VERIFIED</strong><small>If the code can allow an unverified state, the contract check fails.</small></div>
+        <div class="card-foot">Illustration only; this POC guards file writes.</div>
       </div>
     </section>
 
