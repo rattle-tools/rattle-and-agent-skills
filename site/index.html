@@ -86,44 +86,63 @@
       <div class="chapter-copy">
         <p class="chapter-number">01 — THE PROBLEM SPACE</p>
         <h2>Agent Skills must complete end-to-end tasks in an open-ended environment.</h2>
-        <p>The model may take different paths, but the behavior we promise must hold on every path.</p>
-        <p>Evaluation datasets show what happened in sampled runs. They do not prove that a critical rule holds for every untested execution.</p>
-        <div class="trace-card"><span class="definition-label">One request, different executions</span><div><code>Read → Write</code><b>safe path</b></div><div><code>Write → retry</code><b>unsafe first action</b></div></div>
-        <p class="rule-lead">We need to control the critical actions, not prescribe the entire agent path.</p>
-        <div class="rule-definition"><span class="definition-label">The POC rule</span><strong>Write only after inspection.</strong><span>Same action. Different state. Different decision.</span></div>
+        <p>The model chooses its own steps — what to do, in what order, how many times. Two agents given the same task can take two different routes to it.</p>
+        <p>Example: both of these finish the same task. Only one of them is safe.</p>
+        <div class="trace-card"><span class="definition-label">Same task, two different routes</span><div><code>Read → Write</code><b>safe: looked first</b></div><div><code>Write → retry</code><b>unsafe: wrote blind, then fixed it</b></div></div>
+        <p>We can't test every possible route in advance. Evaluation datasets only show the routes we happened to run — they don't prove the unsafe route can never happen.</p>
+        <p class="rule-lead">So instead of trying to control every route, we control one specific action on that route: the write.</p>
+        <div class="rule-definition"><span class="definition-label">Our experiment's rule</span><strong>Write only after inspection.</strong><span>It doesn't matter how the agent got here. Before it writes, has it looked first?</span></div>
       </div>
       <div class="visual-card prompt-card">
-        <div class="card-label">A rule about sequence</div>
+        <div class="card-label">The rule checked, twice, on the same request</div>
         <div class="prompt-line muted">state: NOT INSPECTED</div>
         <div class="prompt-line">Agent requests: Write target.txt</div>
-        <div class="prompt-line deny-line">Policy result: DENY</div>
-        <div class="prompt-line muted">after Read target.txt → INSPECTED</div>
-        <div class="prompt-line allow-line">same request → ALLOW</div>
-        <div class="card-foot"><span class="dot amber"></span> The agent chooses the path. The policy controls the write.</div>
+        <div class="prompt-line deny-line">Policy result: DENY — it hasn't looked yet</div>
+        <div class="prompt-line muted">Agent reads target.txt → state becomes INSPECTED</div>
+        <div class="prompt-line">Agent requests: Write target.txt (same request again)</div>
+        <div class="prompt-line allow-line">Policy result: ALLOW — it looked first</div>
+        <div class="card-foot"><span class="dot amber"></span> The agent is still free to choose its route. Only the write itself is checked.</div>
       </div>
     </section>
 
     <section class="story-section split reverse" data-step="2">
       <div class="chapter-copy">
-        <p class="chapter-number">02 — THE EVALUATION PROBLEM</p>
+        <p class="chapter-number">02 — EXISTING TOOLS, COMPARED</p>
         <h2>Why not use the tools we already have?</h2>
-        <p class="proof-message">Hooks enforce. Rattle mathematically proves the selected policy.</p>
+        <p class="proof-message">Hooks enforce a rule you write. Dynamic workflows make the route itself programmatic, calling steps in a fixed order instead of letting the model choose. Rattle mathematically proves a rule is correct, like "write only after inspection."</p>
         <div class="comparison-list">
           <div><b>Skill instructions</b><span>describe the behavior we want</span></div>
-          <div><b>Hooks</b><span>intercept actions and enforce conditions</span></div>
-          <div><b>Scripts / dynamic workflows</b><span>coordinate steps, branches, and retries</span></div>
+          <div><b>Hooks</b><span>already built into tools like Claude Code; check an action and allow or block it</span></div>
+          <div><b>Scripts / dynamic workflows</b><span>also built in; coordinate steps, branches, and retries</span></div>
           <div><b>Tests / evals</b><span>check the executions we try</span></div>
-          <div class="rattle-row"><b>Rattle + harness</b><span>prove the decision code meets its contract, then enforce it through hooks</span></div>
+          <div class="rattle-row"><b>Rattle + harness</b><span>proves the rule is correct, then the hook enforces it</span></div>
         </div>
-        <p class="proof-scope">The proof covers every modeled input. Hook coverage, correct state tracking, and integration still need testing.</p>
+        <p class="proof-scope">The proof covers every case Rattle checks. Whether the hook is wired up correctly, and whether it tracks state correctly, still needs testing.</p>
       </div>
-      <div class="visual-card refund-example">
-        <div class="card-label">Verify before refund</div>
-        <p class="refund-intro">A hook can block refunds until verification succeeds. Its decision code can still have a bug.</p>
-        <div class="refund-case"><span>NOT VERIFIED</span><strong>Refund → DENY</strong></div>
-        <div class="refund-case verified"><span>VERIFIED</span><strong>Refund → ALLOW</strong></div>
-        <div class="refund-proof"><span class="definition-label">Rattle proof obligation</span><strong>ALLOW requires VERIFIED</strong><small>If the code can allow an unverified state, the contract check fails.</small></div>
-        <div class="card-foot">Illustration only; this POC guards file writes.</div>
+      <div class="visual-card refund-example example-card">
+        <div class="example-panel" data-example="0">
+          <div class="card-label">Example 1 of 2: refunds</div>
+          <p class="refund-intro">Imagine a hook with one job: never process a refund until it's been verified. Same shape of rule as "write only after inspection."</p>
+          <div class="refund-case"><span>NOT VERIFIED</span><strong>Refund → DENY</strong></div>
+          <div class="refund-case verified"><span>VERIFIED</span><strong>Refund → ALLOW</strong></div>
+          <div class="refund-proof"><span class="definition-label">The risk with a hand-written hook</span><strong>One bug in that check — say it looks at the wrong field — and an unverified refund slips through. You'd only find out after it happened.</strong><small>Rattle checks, before the code ever runs: is there any input that makes this code allow a refund when it isn't verified? If the answer is no, that holds for every case — not just the ones we tested.</small></div>
+        </div>
+        <div class="example-panel" data-example="1" hidden>
+          <div class="card-label">Example 2 of 2: deployment</div>
+          <p class="refund-intro">Imagine a fixed workflow: always run tests, then build, then deploy, in that exact order.</p>
+          <div class="refund-case"><span>FIXED WORKFLOW</span><strong>tests → build → deploy, always in this order</strong></div>
+          <div class="refund-case verified"><span>AGENT SKILL + RATTLE</span><strong>agent free to retry, investigate, reorder — deploy still requires tests passed</strong></div>
+          <div class="refund-proof"><span class="definition-label">The tradeoff with a fixed workflow</span><strong>Safe, but rigid. Every detour the agent might need — retrying a flaky test, checking logs before rebuilding — has to be anticipated and hand-coded in advance.</strong><small>With Rattle, only one rule is fixed: deploy is only allowed once tests have passed. Everything else stays open, and that one rule is proven, not just hard-coded into the order of steps.</small></div>
+        </div>
+        <div class="example-nav">
+          <button type="button" class="example-prev" aria-label="Previous example">←</button>
+          <span class="example-dots" role="tablist" aria-label="Choose example">
+            <button type="button" class="example-dot active" data-dot="0" aria-pressed="true" aria-label="Example 1: refunds"></button>
+            <button type="button" class="example-dot" data-dot="1" aria-pressed="false" aria-label="Example 2: deployment"></button>
+          </span>
+          <button type="button" class="example-next" aria-label="Next example">→</button>
+        </div>
+        <p class="example-announcement sr-only" aria-live="polite"></p>
       </div>
     </section>
 
@@ -131,37 +150,37 @@
       <div class="chapter-copy">
         <p class="chapter-number">03 — WHERE RATTLE FITS</p>
         <h2>Formalize one rule. Prove it. Compile it.</h2>
-        <p>Rattle does not replace the Skill, the hook, or the tests. It adds the missing link: a selected behavioral rule becomes a contract that is checked at build time and then called at the exact decision point.</p>
-        <div class="contract-note">The POC formalizes one rule: a write is allowed only after inspection.</div>
+        <p>Rattle does not replace the Skill, the hook, or the tests. It adds one more step: a rule gets checked before the code even runs, then that same check runs again the moment the agent acts.</p>
+        <div class="contract-note">The POC writes down one rule: a write is allowed only after inspection.</div>
       </div>
       <div class="visual-card code-card">
-        <div class="card-label">Selected contract</div>
+        <div class="card-label">The rule, written in code</div>
         <pre><code><span class="keyword">fn</span> can_write(state: u8) -&gt; bool
     <span class="keyword">ensures</span> {
       result == true
       -&gt; state == INSPECTED
     }
 
-<span class="comment">// The implementation must satisfy
-// this condition for every input.</span></code></pre>
-        <div class="card-foot"><span class="dot green"></span> Proof obligation</div>
+<span class="comment">// The code must satisfy this
+// for every possible input.</span></code></pre>
+        <div class="card-foot"><span class="dot green"></span> What must always be true</div>
       </div>
     </section>
 
     <section class="story-section pipeline-section" data-step="4">
       <div class="chapter-copy centered">
-        <p class="chapter-number">04 — FROM CONTRACT TO GATE</p>
-        <h2>The policy travels with the action.</h2>
-        <p>At build time, Rattle checks the contract and produces the executable that the runtime hook can call.</p>
+        <p class="chapter-number">04 — HOW THE CHECK GETS REUSED</p>
+        <h2>Checked once. Reused every time.</h2>
+        <p>Rattle checks the rule once, before anything runs. That check produces a small program the hook can call at runtime.</p>
       </div>
       <div class="pipeline" aria-label="Build pipeline">
-        <div class="pipeline-node"><span>01</span><strong>Contract</strong><small>behavioral rule</small></div>
+        <div class="pipeline-node"><span>01</span><strong>The rule</strong><small>written in code</small></div>
         <div class="pipeline-arrow">→</div>
-        <div class="pipeline-node active"><span>02</span><strong>Rattle proof</strong><small>build-time check</small></div>
+        <div class="pipeline-node active"><span>02</span><strong>Rattle checks it</strong><small>before anything runs</small></div>
         <div class="pipeline-arrow">→</div>
-        <div class="pipeline-node"><span>03</span><strong>policy_gate</strong><small>compiled executable</small></div>
+        <div class="pipeline-node"><span>03</span><strong>policy_gate</strong><small>a small program the hook calls</small></div>
       </div>
-      <div class="build-status"><span class="pulse green-bg"></span> PROVEN AT BUILD TIME <span class="status-tail">then called at runtime</span></div>
+      <div class="build-status"><span class="pulse green-bg"></span> CHECKED ONCE <span class="status-tail">then called every time the agent acts</span></div>
     </section>
 
     <section class="story-section runtime-section" data-step="5">
@@ -183,7 +202,7 @@
       <div class="chapter-copy centered">
         <p class="chapter-number">06 — THE LOCAL E2E STORY</p>
         <h2>Watch the state change.</h2>
-        <p>Scroll through the exact sequence the deterministic local test checks.</p>
+        <p>Scroll to see the same sequence the test checks on your computer, every time, with the same result.</p>
       </div>
       <div class="e2e-stage" id="e2eStage">
         <div class="state-column">
@@ -210,16 +229,17 @@
     <section class="story-section split" data-step="7">
       <div class="chapter-copy">
         <p class="chapter-number">07 — RUN IT YOURSELF</p>
-        <h2>A small experiment, not a magic box.</h2>
-        <p>The local installer lets you choose Claude Code or Microsoft FreeHand. Docker runs the already-compiled Linux policy on supported host environments.</p>
+        <h2>A small experiment.</h2>
+        <p>The local installer lets you choose <span class="product-name">Claude Code</span> or <a class="product-name product-link" href="https://microsoft.github.io/FreeHand/" target="_blank" rel="noopener">Microsoft FreeHand</a>. Docker runs the already-compiled Rattle example policy — the Linux binary built from the rule in this story — on supported host environments.</p>
+        <p class="repo-links">See the Rattle rule "write only after inspection," written in code and proved, at <a class="product-link" href="https://github.com/rattle-tools/rattle-and-agent-skills/blob/main/rattle-skill-safe-code-change/verified/src/lib.rt" target="_blank" rel="noopener">verified/src/lib.rt</a>. See the small program this rule gets compiled into — the one that becomes the policy_gate binary — at <a class="product-link" href="https://github.com/rattle-tools/rattle-and-agent-skills/blob/main/rattle-skill-safe-code-change/verified/src/main.rt" target="_blank" rel="noopener">verified/src/main.rt</a>.</p>
         <a class="start-button" href="https://github.com/rattle-tools/rattle-and-agent-skills#local-e2e-experiment">Read the setup guide <span>↗</span></a>
       </div>
       <div class="final-card">
-        <p class="card-label">What this POC proves</p>
-        <strong>A formal behavioral rule can become an executable gate that blocks or allows an agent action.</strong>
+        <p class="card-label">What this experiment shows</p>
+        <strong>A rule written down and checked by Rattle can become a small program that blocks or allows an agent's action — the actual action (like "write this file without inspecting it first"), not just one specific tool call that happens to carry it out.</strong>
         <div class="final-divider"></div>
-        <p class="card-label">What it does not prove</p>
-        <span>The entire Skill, the model’s reasoning, or every possible shell command.</span>
+        <p class="card-label">What it doesn't show</p>
+        <span>That the whole Skill is correct, that the model reasons well, or that every possible command is handled.</span>
       </div>
     </section>
   </main>

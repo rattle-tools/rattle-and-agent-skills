@@ -76,3 +76,31 @@ motionToggle.addEventListener('click', () => {
   motionToggle.setAttribute('aria-pressed', String(paused));
   motionToggle.textContent = paused ? 'Play animation' : 'Pause animation';
 });
+
+const exampleCard = document.querySelector('.example-card');
+if (exampleCard) {
+  const panels = [...exampleCard.querySelectorAll('.example-panel')];
+  const dots = [...exampleCard.querySelectorAll('.example-dot')];
+  const prevBtn = exampleCard.querySelector('.example-prev');
+  const nextBtn = exampleCard.querySelector('.example-next');
+  const announcement = exampleCard.querySelector('.example-announcement');
+  let currentExample = 0;
+
+  function showExample(index) {
+    currentExample = (index + panels.length) % panels.length;
+    panels.forEach((panel, panelIndex) => {
+      panel.hidden = panelIndex !== currentExample;
+    });
+    dots.forEach((dot, dotIndex) => {
+      const active = dotIndex === currentExample;
+      dot.classList.toggle('active', active);
+      dot.setAttribute('aria-pressed', String(active));
+    });
+    const label = panels[currentExample].querySelector('.card-label').textContent;
+    announcement.textContent = `Showing ${label}.`;
+  }
+
+  prevBtn.addEventListener('click', () => showExample(currentExample - 1));
+  nextBtn.addEventListener('click', () => showExample(currentExample + 1));
+  dots.forEach((dot, dotIndex) => dot.addEventListener('click', () => showExample(dotIndex)));
+}
