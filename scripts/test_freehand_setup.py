@@ -92,7 +92,11 @@ raise SystemExit(2)
         self.assertEqual(len(logins), 1)
         self.assertEqual(logins[0]['home'], str(self.home))
         self.assertFalse(any('-p' in c['args'] for c in self.calls()))
-        self.assertEqual(self.launch().returncode, 0)
+        launched = self.launch()
+        # The fake CLI verifies profile propagation, not enforcement. It emits
+        # no policy receipts, so the real report must refuse to claim PASS.
+        self.assertNotEqual(launched.returncode, 0)
+        self.assertIn('NOT VERIFIED', launched.stdout)
         self.assertTrue(any('-p' in c['args'] and c['home'] == str(self.home) for c in self.calls()))
 
     def test_skipped_login_prints_runnable_scoped_command(self):

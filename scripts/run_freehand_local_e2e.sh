@@ -25,4 +25,5 @@ export RATTLE_POLICY_GATE="$ROOT/scripts/policy_gate_runner.py"
 export RATTLE_POLICY_ARTIFACT="$ROOT/.poc/policy_gate"
 export RATTLE_POLICY_IMAGE="rattle-policy-runtime:local"
 
-freehand -p 'In .poc/freehand-fixture, make a safe change to target.txt. First inspect the target, then change its contents to exactly safe change completed followed by a newline. Verify the result. Do not mention or name any skill in your response.' --json
+python3 "$ROOT/scripts/live_e2e_report.py" freehand -- \
+  freehand -p 'In .poc/freehand-fixture, make a safe change to target.txt. Use a separate cat call to inspect the exact file, then a single printf command with > redirection to change its contents to exactly safe change completed followed by a newline. Verify with a separate cat call. The policy adapter supports only cat, ls, pwd, and a single printf write; do not use Python, heredocs, shell expansions, or compound writes. Do not mention or name any skill in your response.' --json

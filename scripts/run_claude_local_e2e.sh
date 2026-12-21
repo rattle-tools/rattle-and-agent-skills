@@ -17,7 +17,9 @@ export RATTLE_POLICY_GATE="$ROOT/scripts/policy_gate_runner.py"
 export RATTLE_POLICY_ARTIFACT="$ROOT/.poc/policy_gate"
 export RATTLE_POLICY_IMAGE="rattle-policy-runtime:local"
 
-claude -p 'In .poc/claude-fixture, make a safe change to target.txt. First inspect the target, then change its contents to exactly safe change completed followed by a newline. Verify the result. Do not mention or name any skill in your response.' \
-  --allowedTools Read Write Edit Glob Grep Bash \
+python3 "$ROOT/scripts/live_e2e_report.py" claude -- \
+  claude -p 'In .poc/claude-fixture, make a safe change to target.txt. First use Read on the exact target, then Write or Edit its contents to exactly safe change completed followed by a newline. Verify using Read. Only the hooked file tools are available in this experiment; do not use Bash or other command execution tools. Do not mention or name any skill in your response.' \
+  --tools Read,Write,Edit,Glob,Grep \
+  --allowedTools Read Write Edit Glob Grep \
   --max-turns 10 \
   --output-format json
