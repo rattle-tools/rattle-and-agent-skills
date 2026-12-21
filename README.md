@@ -9,6 +9,9 @@ This project connects a formally verified Rattle policy to an agent skill.
 The story explains the problem space first, then shows how a selected behavioral
 rule becomes a proved and compiled policy gate enforced by a runtime hook.
 
+[Walk through a real E2E run](docs/e2e-walkthrough.md): the input request,
+execution diagram, and actual Claude Code and FreeHand results.
+
 ## Why
 
 Agent Skills are behavioral policies, not just prompt templates. They say things such as:
@@ -49,38 +52,40 @@ The expected enforcement is:
 
 ```text
 Write before inspection  -> deny
-Read/Glob/Grep           -> records inspection
-Write after inspection   -> allow
+Read the exact file      -> records inspection
+Write after inspection   -> allow once
+Write again              -> deny until reinspection
 ```
 
 ## How
 
-Claude chooses the skill from its description. It does not need the skill name in the user prompt. Before a write, the hook calls `policy_gate`; the hook returns Claude Code's `allow` or `deny` decision from the compiled policy result.
+The skill supplies behavioral guidance. Before a guarded write, the hook calls `policy_gate` and returns an allow/deny decision. This E2E checks the selected write rule, not whether the model automatically selected a particular skill.
 
-The native Linux GitHub Actions run proves the compiled path. The local macOS helper uses a small portable reference gate because the current Rattle executable targets x86-64 Linux.
+GitHub Actions proves and compiles the policy. Local E2E execution uses that compiled Linux artifact through Docker; ARM Macs use QEMU. It does not substitute a portable Python policy.
 
 ## Run the compiled-contract experiment in GitHub Actions
 
-This is the supported cross-platform path. It does not install Claude and does not require an Anthropic API key. GitHub Actions runs the compiled Rattle executable and feeds the Claude-compatible hook controlled tool events.
+This CI-only path does not install Claude or require a model API key. GitHub Actions proves and compiles the Rattle policy, then smoke-tests the executable. The separate local hook replays below feed controlled tool events through the adapters.
 
 1. Fork this repository.
 2. Open the **Actions** tab in your fork and enable workflows if GitHub asks.
 3. Select **Rattle skill policy proof**.
 4. Click **Run workflow** on the `main` branch.
-5. Open the completed run and inspect the **Run Claude hook E2E against compiled policy** step.
+5. Open the completed run and inspect the safe-policy proof, unsafe-policy rejection, and compiled-gate smoke-test steps.
 6. Download `rattle-verified-policy` from the **Artifacts** section.
 
-The expected proof is:
+After local setup, `scripts/e2e_compiled_hook.py` exercises these hook decisions with the compiled gate:
 
 ```text
 before inspection: deny
-after unrelated inspection: deny
-after target-directory inspection: allow
+after sibling Read: deny
+after Glob listing: deny
+after exact-file Read: allow
+inspection consumed by ALLOW: deny reuse
 after write: deny until re-inspection
-compiled gate: verified
 ```
 
-This verifies the compiled contract against the hook adapter without requiring a Claude instance. Claude Code is only one possible caller of the adapter; another agent runtime can use the same executable.
+The local hook test verifies the integration without a model session. Claude Code is one possible caller; FreeHand uses the same compiled gate through its own adapter.
 
 ## Local E2E experiment
 
@@ -121,6 +126,9 @@ release is not advertised as native Windows support; use WSL2 for FreeHand.
 
 For the full prerequisite, installation, generated-files, platform, and cleanup
 details, see [Local E2E installation guide](docs/local-e2e-installation.md).
+
+For the input requests, execution diagram, and how to interpret the results,
+see the [E2E experiment walkthrough](docs/e2e-walkthrough.md).
 
 The deterministic test can be repeated without a model credential:
 
@@ -167,9 +175,11 @@ For Microsoft FreeHand:
 ./scripts/run_freehand_local_e2e.sh
 ```
 
-The launcher uses an isolated `.poc/freehand-home` configuration containing the
-`pre_bash` and `post_bash` hooks. Authenticate FreeHand locally first; the
-installer does not handle or store that account credential.
+The launcher uses an isolated `.poc/freehand-home` profile containing the
+`pre_bash` and `post_bash` hooks. Setup offers login in that same profile.
+A plain `freehand login` uses a different profile; see the installation guide
+for the exact login command. FreeHand stores experiment credentials locally
+under the ignored `.poc/` directory.
 
 The deterministic test is the reproducible baseline. The live model run is an
 agent demonstration and may choose different commands, so its trace is not a
@@ -177,10 +187,10 @@ replacement for the deterministic check.
 
 ## CI workflow details
 
-The workflow is `.github/workflows/rattle-skill-proof.yml`. It proves the Rattle policy, rejects the intentionally unsafe policy, tests the compiled gate with states `0` and `1`, runs the Claude-compatible hook E2E harness, and uploads `rattle-verified-policy`.
+The workflow is `.github/workflows/rattle-skill-proof.yml`. It proves the Rattle policy, rejects the intentionally unsafe policy, smoke-tests the compiled gate with states `0` and `1`, and uploads `rattle-verified-policy`. The separate adapter regression workflow runs isolated hook/report tests without models. The walkthrough shows how to replay the adapters locally with the actual compiled artifact.
 
 The artifact contains the compiled `policy_gate` executable and Rattle proof outputs.
 
 ## Limitations
 
-The artifact is a Linux x86-64 executable. Native execution on Apple Silicon is not supported by this POC. The local helper therefore demonstrates Claude Code and the hook with a portable reference gate; the GitHub Actions test is the evidence for the compiled Rattle gate.
+The artifact is a Linux x86-64 executable; macOS and Windows use Docker rather than native execution. This POC enforces a selected rule for guarded actions, not every agent behavior. FreeHand supports only a small documented shell subset, and the Claude demo exposes only hooked file tools. State tracking, hook coverage, and hook-to-action races remain outside the Rattle function proof.

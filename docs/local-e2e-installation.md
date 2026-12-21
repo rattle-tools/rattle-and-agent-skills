@@ -2,6 +2,8 @@
 
 This guide contains the detailed installation and runtime behavior for the local
 compiled-policy experiment. The main README contains only the short command.
+For the task request, execution diagram, and result interpretation, see the
+[E2E experiment walkthrough](e2e-walkthrough.md).
 
 ## What the installer prepares
 
@@ -191,9 +193,46 @@ pre_bash  → scripts/freehand_policy_hook.py
 post_bash → scripts/freehand_policy_hook.py
 ```
 
-FreeHand’s hook receives proposed bash commands. The adapter uses conservative
-shell parsing and only treats recognized inspection commands as inspection
- evidence. Unrecognized commands do not authorize a write.
+FreeHand’s hook accepts a deliberately small shell subset: `cat`, `ls`, `pwd`,
+and a single `printf ... > file` write. Read-only commands may be joined with
+`&&`; writes must be separate calls. Unknown commands, expansions, heredocs,
+and compound writes are denied, not guessed at. Only a successful `cat` of
+an exact file grants one write permit; directory listings do not.
+
+## Understand the result
+
+Both live launchers print a readable policy receipt instead of a wall of agent
+JSON. They check three things separately:
+
+1. Agent result: did the runtime finish successfully?
+2. Final file: does it contain exactly the expected text and newline?
+3. Policy evidence: did the hooks record inspection, a compiled-gate ALLOW for
+   that exact target, and invalidation of the inspection after the write?
+
+`INSPECTED` means the exact file was read. `ALLOW · policy_gate(1)` means the
+hook called the gate and it permitted the write. `DENY · policy_gate(0)` means
+the gate rejected a write without a valid inspection. `INVALIDATED` means a new
+write needs a new inspection. A correct file or a model's success message alone
+is not enough: missing or incomplete receipts produce `NOT VERIFIED` and a
+nonzero launcher exit code.
+
+Each live run has a fresh policy session. Reading one file never grants access
+to siblings or its parent directory, and changed file metadata invalidates the
+permit. Claude's launcher exposes only the hooked file tools; Bash is excluded
+because arbitrary shell writes would bypass its Write/Edit hooks.
+
+The report prints paths under `.poc/runs/<runtime>-<run-id>/` for:
+
+- `policy-audit.jsonl`: action decisions and targets, without file contents or commands;
+- `agent.jsonl`: raw runtime output, including its final JSON result;
+- `agent.stderr.log`: raw runtime diagnostics.
+
+These are local diagnostic receipts, not tamper-proof attestations. Raw runtime
+logs may contain tool output; do not publish them without reviewing them.
+The report verifies the observed hooked write sequence, not every possible
+agent action or overall task correctness. Run the deterministic tests as well
+to exercise denied writes deliberately; a cooperative live run may not attempt
+any forbidden action.
 
 ## Platform behavior
 
