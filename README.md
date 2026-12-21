@@ -2,6 +2,14 @@
 
 This project connects a formally verified Rattle policy to an agent skill.
 
+## 🔴 Is it safe?
+
+This is an experiment, not an audited security tool. The local installer
+downloads one checksum-verified binary, never reads or copies your
+credentials, and only writes files inside this project directory. See
+exactly what it does, what it does not do, and public CI logs proving it
+runs clean on a fresh machine, in [docs/safety.md](docs/safety.md).
+
 ## Explore the POC visually
 
 [Open the interactive story of Agent Skills, Rattle, and the local E2E flow](https://rattle-tools.github.io/rattle-and-agent-skills/)
@@ -129,6 +137,9 @@ details, see [Local E2E installation guide](docs/local-e2e-installation.md).
 
 For the input requests, execution diagram, and how to interpret the results,
 see the [E2E experiment walkthrough](docs/e2e-walkthrough.md).
+
+Before running it on your machine, see [what the installer does, what it does
+not do, and public proof it runs clean on a fresh machine](docs/safety.md).
 
 The deterministic test can be repeated without a model credential:
 

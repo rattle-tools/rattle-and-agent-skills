@@ -5,6 +5,9 @@ compiled-policy experiment. The main README contains only the short command.
 For the task request, execution diagram, and result interpretation, see the
 [E2E experiment walkthrough](e2e-walkthrough.md).
 
+Before running the installer, see [what it does, what it does not do, and
+public proof it runs clean on a fresh machine](safety.md).
+
 ## What the installer prepares
 
 The installer prepares four local components:
