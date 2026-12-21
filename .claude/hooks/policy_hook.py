@@ -4,7 +4,7 @@
 Stat versions are a POC freshness check, not protection against hostile local
 state edits or the race between a hook returning and Claude performing a write.
 """
-import fcntl
+from contextlib import contextmanager
 import json
 import os
 import pathlib
@@ -126,8 +126,9 @@ def handle(event, target, state):
         audit("inspection_invalidated", target, "INVALIDATED", "target version changed or unavailable")
     gate_state = "1" if inspected else "0"
     try:
-        result = subprocess.run([str(GATE), gate_state], capture_output=True,
-                                text=True, timeout=10)
+        command = [sys.executable, str(GATE), gate_state] if GATE.suffix == '.py' else [str(GATE), gate_state]
+        result = subprocess.run(command, capture_output=True,
+                                text=True, timeout=30)
     except subprocess.TimeoutExpired:
         audit("write_decision", target, "DENY", "gate unavailable: timed out")
         decision("deny", "Rattle policy gate unavailable: timed out; refusing closed")
@@ -152,6 +153,30 @@ def handle(event, target, state):
         decision("deny", "Rattle policy gate unavailable: invalid result; refusing closed")
 
 
+@contextmanager
+def locked_state(state):
+    with state.with_suffix('.lock').open('a+b') as lock:
+        if os.name == 'nt':
+            import msvcrt
+            if lock.seek(0, os.SEEK_END) == 0:
+                lock.write(b'\0')
+                lock.flush()
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
+
 def main():
     target = ROOT
     pre_write = True  # Malformed input cannot turn into a permissive hook failure.
@@ -167,8 +192,7 @@ def main():
         target = resolve_target(tool, event.get("tool_input"))
         state = session_state(event)
         state.parent.mkdir(parents=True, exist_ok=True)
-        with state.with_suffix(".lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with locked_state(state):
             handle(event, target, state)
     except Exception as error:
         # Hook crashes are not a permission barrier: always return an explicit DENY.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Offline subprocess tests with a logging gate executable (not a proof check).
 
-Copy the real shared audit helper when available; the labeled fallback double
-covers only its interface. No Claude credentials, model calls, or network.
+Copy the real shared audit helper into each fixture. No Claude credentials,
+model calls, or network.
 """
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -14,23 +14,6 @@ import tempfile
 import unittest
 
 HOOK = Path(__file__).resolve().parents[1] / '.claude/hooks/policy_hook.py'
-AUDIT_STUB = '''import json, os
-from pathlib import Path
-def record(root, runtime, event, target, decision, reason, gate_state=None):
-    try:
-        display = str(target.resolve().relative_to(root.resolve()))
-    except ValueError:
-        display = '[outside workspace]'
-    row = dict(runtime=runtime, event=event, target=display, decision=decision, reason=reason)
-    if gate_state is not None:
-        row['gate_state'] = gate_state
-    path = Path(os.environ.get('RATTLE_POLICY_AUDIT', root / '.poc/policy-audit.jsonl'))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a') as stream:
-        stream.write(json.dumps(row) + '\\n')
-'''
-
-
 class ClaudePolicyTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -38,11 +21,8 @@ class ClaudePolicyTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / 'scripts').mkdir()
         helper = HOOK.parents[2] / 'scripts/policy_audit.py'
-        if not helper.is_file():
-            helper = Path('/tmp/rattle-policy-enforcement-audit/scripts/policy_audit.py')
-        # Prefer the real helper; standalone checkouts use the labeled double.
-        (self.root / 'scripts/policy_audit.py').write_text(
-            helper.read_text() if helper.is_file() else AUDIT_STUB)
+        self.assertTrue(helper.is_file(), 'Shared audit recorder is required')
+        (self.root / 'scripts/policy_audit.py').write_text(helper.read_text())
         self.target = self.root / 'target.txt'
         self.target.write_text('before\n')
         self.sibling = self.root / 'sibling.txt'
@@ -100,6 +80,12 @@ class ClaudePolicyTests(unittest.TestCase):
         self.assertIn('audit receipts:', result.stdout)
         self.assertIn('gate_state=1', result.stdout)
 
+    def test_hook_import_does_not_require_posix_fcntl(self):
+        code = "import runpy,sys; sys.modules['fcntl']=None; runpy.run_path(sys.argv[1])"
+        result = subprocess.run([sys.executable, '-c', code, str(HOOK)],
+                                env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_concurrent_write_permissions_consume_inspection_once(self):
         self.read()
         with ThreadPoolExecutor(max_workers=8) as pool:
@@ -138,12 +124,12 @@ class ClaudePolicyTests(unittest.TestCase):
         helper.unlink()
         self.read()
         self.assert_decision('deny')
-        helper.write_text(AUDIT_STUB)
+        helper.write_text((HOOK.parents[2] / 'scripts/policy_audit.py').read_text())
         self.assert_decision('deny')
         self.read()
         helper.unlink()
         self.assert_decision('deny')
-        helper.write_text(AUDIT_STUB)
+        helper.write_text((HOOK.parents[2] / 'scripts/policy_audit.py').read_text())
         self.assert_decision('deny')
 
     def test_audit_environment_path_is_used(self):

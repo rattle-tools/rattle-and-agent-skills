@@ -1,0 +1,32 @@
+name: Policy adapter regression tests
+
+on:
+  pull_request:
+    paths:
+      - '.claude/hooks/**'
+      - 'scripts/**'
+      - '.github/workflows/policy-adapter-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.claude/hooks/**'
+      - 'scripts/**'
+      - '.github/workflows/policy-adapter-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adapter-tests:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Run isolated adapter and receipt tests (no models or credentials)
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Check launcher syntax
+        run: bash -n scripts/run_claude_local_e2e.sh scripts/run_freehand_local_e2e.sh
