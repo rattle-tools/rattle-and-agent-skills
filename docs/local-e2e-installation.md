@@ -2,6 +2,8 @@
 
 This guide contains the detailed installation and runtime behavior for the local
 compiled-policy experiment. The main README contains only the short command.
+For the task request, execution diagram, and result interpretation, see the
+[E2E experiment walkthrough](e2e-walkthrough.md).
 
 ## What the installer prepares
 
