@@ -46,8 +46,14 @@ def summarize(rows, runtime, target):
             continue
         label = row.get('decision', 'UNKNOWN')
         gate = f" · policy_gate({row['gate_state']})" if 'gate_state' in row else ''
-        display_label = ('WRITTEN / INVALIDATED' if label == 'INVALIDATED' else 'WRITTEN') if row.get('event') == 'write_completed' else label
+        display_label = label
+        if row.get('event') == 'write_completed':
+            display_label = 'WRITTEN'
+        elif row.get('reason') == 'inspection consumed by write permission':
+            display_label = 'PERMIT USED'
         print(f"  {display_label:12} {row.get('target', '?')}{gate}")
+        if row.get('event') == 'write_completed' and label == 'INVALIDATED':
+            print(f"  {'INVALIDATED':12} {row.get('target', '?')}")
         if row.get('decision') == 'DENY':
             print(f"               {row.get('reason', 'Action blocked')}")
         if row.get('target') != target:
