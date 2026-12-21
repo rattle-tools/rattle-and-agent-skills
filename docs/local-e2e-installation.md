@@ -158,11 +158,30 @@ Claude Code PreToolUse/PostToolUse
 
 ### Microsoft FreeHand
 
-Authenticate FreeHand using its own local login flow, then run:
+After the deterministic test, setup offers to sign in to the experiment's
+separate FreeHand profile. Accept to run FreeHand's browser login, or skip and
+sign in later from the repository root:
+
+```sh
+FREEHAND_HOME="$PWD/.poc/freehand-home" freehand login
+```
+
+A plain `freehand login` uses your normal profile, not the experiment profile.
+For API-key authentication, use the same `FREEHAND_HOME` prefix with
+`freehand login openai` or `freehand login anthropic`.
+
+Then start the live agent example:
 
 ```sh
 ./scripts/run_freehand_local_e2e.sh
 ```
+
+The launcher checks the experiment profile with FreeHand's offline `status`
+command before resetting the fixture or starting a model request. If credentials
+are unavailable or the check fails, it prints the exact profile-scoped login
+command and stops. A successful status check confirms local credential presence,
+not that the provider will accept them; expired or revoked logins can still fail
+at runtime. Setup reuses existing credentials and preserves provider/model settings.
 
 The launcher uses `FREEHAND_HOME=.poc/freehand-home`. The generated FreeHand
 configuration registers:
@@ -194,9 +213,11 @@ the Rattle policy for every operating system.
 
 The deterministic test uses no model credential.
 
-The optional live agent run uses the user’s own local authentication. The
-installer does not upload credentials to GitHub, write them into the repository,
-or include them in the Docker image.
+The optional live agent run uses the user’s own local authentication. FreeHand
+stores its experiment login in the ignored `.poc/freehand-home/` directory.
+The installer does not copy credentials from your normal profile, commit them,
+upload them to GitHub, or include them in the Docker image. Deleting `.poc/`
+also deletes that experiment login.
 
 ## Cleanup
 

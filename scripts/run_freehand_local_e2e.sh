@@ -9,11 +9,18 @@ test -x "$ROOT/.poc/policy_gate" || { echo "Run scripts/setup_local_e2e.sh first
 docker image inspect rattle-policy-runtime:local >/dev/null 2>&1 || { echo "Run scripts/setup_local_e2e.sh first." >&2; exit 1; }
 test -f "$ROOT/.poc/freehand-home/config.json" || { echo "FreeHand hook configuration is missing. Run scripts/setup_local_e2e.sh and select FreeHand." >&2; exit 1; }
 
+source "$ROOT/scripts/freehand_auth.sh"
+export FREEHAND_HOME="$FREEHAND_EXPERIMENT_HOME"
+if ! freehand_profile_ready; then
+  echo "FreeHand credentials are unavailable for this experiment, or its offline status check failed." >&2
+  freehand_login_instructions >&2
+  exit 1
+fi
+
 rm -rf .poc/freehand-fixture
 mkdir -p .poc/freehand-fixture
 printf 'original\n' > .poc/freehand-fixture/target.txt
 
-export FREEHAND_HOME="$ROOT/.poc/freehand-home"
 export RATTLE_POLICY_GATE="$ROOT/scripts/policy_gate_runner.py"
 export RATTLE_POLICY_ARTIFACT="$ROOT/.poc/policy_gate"
 export RATTLE_POLICY_IMAGE="rattle-policy-runtime:local"

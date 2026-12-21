@@ -128,14 +128,22 @@ EOF
 fi
 
 if [ "$RUNTIME" = "freehand" ]; then
-  cat > .poc/freehand-home/config.json <<EOF
-{
-  "hooks": {
-    "pre_bash": [{"command": "python3 $ROOT/scripts/freehand_policy_hook.py", "timeout_s": 30}],
-    "post_bash": [{"command": "python3 $ROOT/scripts/freehand_policy_hook.py", "timeout_s": 30}]
-  }
-}
-EOF
+  # Preserve provider/model settings selected by an earlier FreeHand login.
+  python3 - "$ROOT" <<'PY'
+import json
+from pathlib import Path
+import shlex
+import sys
+
+root = Path(sys.argv[1])
+path = root / '.poc/freehand-home/config.json'
+config = json.loads(path.read_text()) if path.exists() else {}
+hooks = config.setdefault('hooks', {})
+command = shlex.join(['python3', str(root / 'scripts/freehand_policy_hook.py')])
+for event in ('pre_bash', 'post_bash'):
+    hooks[event] = [{'command': command, 'timeout_s': 30}]
+path.write_text(json.dumps(config, indent=2) + '\n')
+PY
 fi
 
 RATTLE_POLICY_GATE="$ROOT/.poc/policy_gate" \
@@ -149,7 +157,9 @@ if [ "$RUNTIME" = "claude" ]; then
   say "Authenticate Claude Code, then run:"
   say "  ./scripts/run_claude_local_e2e.sh"
 else
-  say "Authenticate FreeHand, then run:"
+  source "$ROOT/scripts/freehand_auth.sh"
+  setup_freehand_login
+  say "Run the live FreeHand example after signing in:"
   say "  ./scripts/run_freehand_local_e2e.sh"
 fi
 say "The compiled policy is executed through Docker; the Rattle compiler is not required."
